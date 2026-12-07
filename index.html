@@ -5,17 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gara Vibes</title>
 <style>
-  *{box-sizing:border-box;margin:0}
-  body{font-family:system-ui,sans-serif;background:#0d0d12;color:#fff;line-height:1.5}
-  header{padding:48px 20px;text-align:center;background:linear-gradient(135deg,#e63946,#f4a261)}
-  h1{font-size:2.4rem}
-  header p{margin-top:8px;font-size:1.1rem}
-  main{padding:24px 20px;max-width:700px;margin:auto}
-  h2{margin:24px 0 12px}
-  .card{background:#1b1b24;border-radius:12px;padding:16px;margin-bottom:12px}
-  .card small{color:#aaa}
-  button{background:#e63946;color:#fff;border:0;padding:12px 20px;border-radius:8px;font-size:1rem}
-  footer{text-align:center;padding:24px;color:#888}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:#0d0d12;color:#fff;line-height:1.5}
+header{padding:40px 20px;text-align:center;background:linear-gradient(135deg,#e63946,#f4a261)}
+h1{font-size:2.2rem}
+main{padding:20px;max-width:700px;margin:auto}
+h2{margin:24px 0 12px}
+.card{background:#1b1b24;border-radius:12px;padding:16px;margin-bottom:12px}
+small{color:#aaa}
+input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0;background:#2a2a36;color:#fff;font-size:1rem}
+button{background:#e63946;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-size:1rem;margin:6px 6px 0 0}
+button.alt{background:#2a2a36}
+audio,video{width:100%;margin-top:10px}
+#msg{color:#f4a261;margin-top:8px}
+footer{text-align:center;padding:24px;color:#888}
 </style>
 </head>
 <body>
@@ -24,12 +27,101 @@
   <p>O talento de Angola para o mundo</p>
 </header>
 <main>
-  <h2>Artistas em destaque</h2>
-  <div class="card"><strong>Gara</strong><br><small>Música e vídeos em breve</small></div>
-  <div class="card"><strong>Teu nome aqui</strong><br><small>Em breve, novos artistas do Ambo</small></div>
-  <h2>És artista?</h2>
-  <button onclick="alert('Cadastro de artistas em breve!')">Quero publicar a minha música</button>
+  <div id="guest" class="card">
+    <strong>Entra ou cria a tua conta de artista</strong>
+    <input id="name" placeholder="Nome artístico (só no cadastro)">
+    <input id="email" type="email" placeholder="E-mail">
+    <input id="pass" type="password" placeholder="Senha (mínimo 6 letras)">
+    <button onclick="signup()">Criar conta</button>
+    <button class="alt" onclick="login()">Entrar</button>
+  </div>
+
+  <div id="artist" class="card" hidden>
+    <strong>Publicar música ou vídeo</strong>
+    <input id="title" placeholder="Título">
+    <input id="file" type="file" accept="audio/*,video/*">
+    <button onclick="upload()">Publicar</button>
+    <button class="alt" onclick="logout()">Sair</button>
+  </div>
+  <p id="msg"></p>
+
+  <h2>Novidades</h2>
+  <div id="tracks">A carregar...</div>
 </main>
 <footer>© 2026 Gara Vibes</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  "https://giisnpfqkaybpsajjazl.supabase.co",
+  "sb_publishable_TxIm8viUp-bCg2WQSbvjrA_meluZq0T"
+);
+const $ = id => document.getElementById(id);
+let user = null;
+const say = t => { $("msg").textContent = t; };
+
+function setUser(u){ user = u; $("guest").hidden = !!u; $("artist").hidden = !u; }
+
+async function init(){
+  const { data } = await db.auth.getSession();
+  setUser(data.session ? data.session.user : null);
+  db.auth.onAuthStateChange((_e, s) => setUser(s ? s.user : null));
+  loadTracks();
+}
+
+async function signup(){
+  const { data, error } = await db.auth.signUp({
+    email: $("email").value.trim(),
+    password: $("pass").value,
+    options: { data: { name: $("name").value.trim() } }
+  });
+  if (error) return say(error.message);
+  say(data.session ? "Conta criada!" : "Conta criada! Confirma no teu e-mail e depois entra.");
+}
+
+async function login(){
+  const { error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(), password: $("pass").value
+  });
+  say(error ? error.message : "Bem-vindo!");
+}
+
+async function logout(){ await db.auth.signOut(); say("Sessão terminada."); }
+
+async function upload(){
+  const f = $("file").files[0], title = $("title").value.trim();
+  if (!user || !f || !title) return say("Põe o título e escolhe um ficheiro.");
+  if (f.size > 52428800) return say("Ficheiro acima de 50 MB.");
+  say("A enviar...");
+  const kind = f.type.startsWith("video") ? "video" : "audio";
+  const path = user.id + "/" + Date.now() + "-" + f.name.replace(/[^a-zA-Z0-9.]/g, "_");
+  const up = await db.storage.from("media").upload(path, f);
+  if (up.error) return say(up.error.message);
+  const url = db.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const ins = await db.from("tracks").insert({ artist_id: user.id, title, kind, media_url: url });
+  if (ins.error) return say(ins.error.message);
+  say("Publicado!"); $("title").value = ""; $("file").value = "";
+  loadTracks();
+}
+
+async function loadTracks(){
+  const { data, error } = await db.from("tracks")
+    .select("id,title,kind,media_url,plays,artists(name)")
+    .order("created_at", { ascending: false }).limit(30);
+  const box = $("tracks"); box.textContent = "";
+  if (error || !data || !data.length){ box.textContent = "Ainda não há músicas. Sê o primeiro!"; return; }
+  data.forEach(t => {
+    const c = document.createElement("div"); c.className = "card";
+    const h = document.createElement("strong"); h.textContent = t.title;
+    const s = document.createElement("small");
+    s.textContent = " " + (t.artists ? t.artists.name : "") + " · " + t.plays + " plays";
+    const m = document.createElement(t.kind === "video" ? "video" : "audio");
+    m.controls = true; m.preload = "none"; m.src = t.media_url;
+    m.addEventListener("play", () => db.rpc("increment_plays", { track_id: t.id }), { once: true });
+    c.append(h, s, m); box.append(c);
+  });
+}
+init();
+</script>
 </body>
-  </html>
+   </html>
