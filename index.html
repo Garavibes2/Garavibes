@@ -14,7 +14,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .logo{font-weight:800;font-size:1.3rem;letter-spacing:-.02em;margin-right:auto}
 .logo span{color:var(--red2)}
 #search{width:100%;margin-top:10px;padding:11px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom,0)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6}
 nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 2px 12px;font-size:.72rem}
 nav button.on{color:var(--blue2);font-weight:700}
 main{max-width:760px;margin:auto;padding:16px}
@@ -31,9 +31,8 @@ input,textarea,select{width:100%;padding:11px 12px;margin:5px 0;border-radius:10
 .btn.blue{background:var(--blue)}
 .btn.wa{background:var(--wa)}
 .btn.ghost{background:var(--card2);color:var(--text)}
-.btn:disabled{opacity:.5}
 .hidden{display:none!important}
-.msg{color:var(--red2);margin:8px 0;min-height:1.2em;font-size:.95rem}
+.msg{color:var(--red2);margin:8px 0;min-height:1.2em;font-size:.95rem;word-break:break-word}
 .policy{font-size:.85rem;color:var(--muted);border-left:3px solid var(--blue2);padding-left:10px;margin:8px 0}
 audio,video{width:100%;margin-top:8px;border-radius:10px}
 .artist{display:flex;gap:12px;align-items:center}
@@ -46,7 +45,6 @@ audio,video{width:100%;margin-top:8px;border-radius:10px}
 .short{height:100%;scroll-snap-align:start;position:relative;display:flex;align-items:center}
 .short video{height:100%;width:100%;object-fit:contain;background:#000}
 .short .info{position:absolute;bottom:14px;left:14px;right:14px;color:#fff;text-shadow:0 1px 4px #000}
-.theme-opt{display:inline-flex;align-items:center;gap:8px}
 input[type=color]{width:72px;height:44px;padding:3px;border-radius:10px}
 footer{text-align:center;padding:24px 16px;color:var(--muted);font-size:.85rem}
 </style>
@@ -63,10 +61,8 @@ footer{text-align:center;padding:24px 16px;color:var(--muted);font-size:.85rem}
 <main>
   <section id="v-home" class="on">
     <div id="hero" class="card hero"></div>
-
     <h2>Novidades</h2>
     <div id="news"></div>
-
     <h2>Os nossos serviços</h2>
     <div class="grid">
       <div class="card service"><strong>Gravação</strong><small>Estúdio e captação</small></div>
@@ -103,7 +99,8 @@ footer{text-align:center;padding:24px 16px;color:var(--muted);font-size:.85rem}
     </div>
 
     <div id="profileBox" class="card hidden">
-      <strong>O meu perfil</strong>
+      <small id="whoami"></small>
+      <strong style="display:block;margin-top:6px">O meu perfil</strong>
       <input id="pname" placeholder="Nome artístico">
       <input id="pphoto" placeholder="Link da foto (opcional)">
       <textarea id="pbio" rows="3" placeholder="Bio"></textarea>
@@ -158,19 +155,18 @@ const db = supabase.createClient(
   "sb_publishable_TxIm8viUp-bCg2WQSbvjrA_meluZq0T"
 );
 const $ = id => document.getElementById(id);
-const S = { user:null, isAdmin:false, profile:null, followed:new Set(), tracks:[], artists:[] };
+const S = { user:null, isAdmin:false, followed:new Set(), tracks:[], artists:[] };
 const say = t => { $("msg").textContent = t; };
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials = n => (n || "?").split(" ").map(p => p[0]).join("").slice(0,2).toUpperCase();
 
-// ---------- navegação ----------
 function show(v){
   document.querySelectorAll("section").forEach(s => s.classList.remove("on"));
   $("v-" + v).classList.add("on");
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
 }
 
-// ---------- tema e cor (seguros) ----------
+// tema e cor
 const HEX = /^#[0-9a-f]{6}$/i;
 function setTheme(t){
   document.documentElement.classList.toggle("light", t === "light");
@@ -197,7 +193,7 @@ function resetAccent(){
   }catch(e){}
 })();
 
-// ---------- sessão ----------
+// sessão
 async function init(){
   const { data } = await db.auth.getSession();
   await setSession(data.session ? data.session.user : null);
@@ -206,25 +202,25 @@ async function init(){
 }
 
 async function setSession(user){
-  S.user = user; S.isAdmin = false; S.profile = null; S.followed = new Set();
+  S.user = user; S.isAdmin = false; S.followed = new Set();
   $("btnLogout").classList.toggle("hidden", !user);
   $("authBox").classList.toggle("hidden", !!user);
   $("profileBox").classList.toggle("hidden", !user);
   if (!user){ $("adminBox").classList.add("hidden"); return renderAll(); }
 
+  $("whoami").textContent = "Sessão: " + (user.email || "");
   const [adm, prof, fol] = await Promise.all([
     db.from("admins").select("user_id").eq("user_id", user.id),
     db.from("artists").select("*").eq("id", user.id).maybeSingle(),
     db.from("follows").select("artist_id").eq("follower_id", user.id)
   ]);
   S.isAdmin = !!(adm.data && adm.data.length);
-  S.profile = prof.data;
   S.followed = new Set((fol.data || []).map(r => r.artist_id));
   $("adminBox").classList.toggle("hidden", !S.isAdmin);
-  if (S.profile){
-    $("pname").value = S.profile.name || "";
-    $("pphoto").value = S.profile.photo_url || "";
-    $("pbio").value = S.profile.bio || "";
+  if (prof.data){
+    $("pname").value = prof.data.name || "";
+    $("pphoto").value = prof.data.photo_url || "";
+    $("pbio").value = prof.data.bio || "";
   }
   renderAll();
 }
@@ -243,7 +239,7 @@ async function login(){
 }
 async function logout(){ await db.auth.signOut(); say("Sessão terminada."); }
 
-// ---------- perfil ----------
+// perfil
 function renderProfile(){
   if (!S.user) return;
   const a = S.artists.find(x => x.id === S.user.id) || { followers:0, plays:0 };
@@ -270,7 +266,7 @@ async function saveProfile(){
   await loadAll();
 }
 
-// ---------- dados ----------
+// dados
 async function loadAll(){
   const [t, a] = await Promise.all([
     db.from("tracks").select("id,title,kind,media_url,plays,created_at,artist_id,artists(name,photo_url)").order("created_at",{ascending:false}).limit(200),
@@ -285,7 +281,6 @@ function match(text){
   const q = $("search").value.trim().toLowerCase();
   return !q || String(text).toLowerCase().includes(q);
 }
-
 function renderAll(){ renderHome(); renderArtists(); renderShorts(); renderProfile(); }
 
 function trackCard(t){
@@ -293,10 +288,11 @@ function trackCard(t){
   c.innerHTML = `<strong>${esc(t.title)}</strong><br><small>${esc(t.artists?.name || "")} · ${t.plays} plays</small>`;
   const m = document.createElement(t.kind === "video" ? "video" : "audio");
   m.controls = true; m.preload = "none"; m.src = t.media_url;
-  m.addEventListener("play", () => db.rpc("increment_plays", { track_id: t.id }), { once:true });
+  m.addEventListener("play", () => countPlay(t.id), { once:true });
   c.append(m);
   return c;
 }
+function countPlay(id){ db.rpc("increment_plays", { track_id: id }); }
 
 function renderHome(){
   const list = S.tracks.filter(t => match(t.title + " " + (t.artists?.name || "")));
@@ -346,17 +342,22 @@ function renderShorts(){
   const feed = [...vids, ...vids, ...vids];
   feed.forEach(t => {
     const d = document.createElement("div"); d.className = "short";
+    d.dataset.id = t.id;
     d.innerHTML = `<video src="${esc(t.media_url)}" muted loop playsinline preload="metadata"></video>
       <div class="info"><strong>${esc(t.title)}</strong><br><small style="color:#ddd">${esc(t.artists?.name || "")} · ${t.plays} plays</small></div>`;
     d.querySelector("video").addEventListener("click", e => { e.target.muted = !e.target.muted; });
     box.append(d);
   });
+  const counted = new Set();
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => {
       const v = e.target.querySelector("video");
       if (!v) return;
-      if (e.isIntersecting){ v.play().catch(()=>{}); db.rpc("increment_plays", { track_id: vids[0] && 0 }).catch(()=>{}); }
-      else v.pause();
+      if (e.isIntersecting){
+        v.play().catch(()=>{});
+        const id = e.target.dataset.id;
+        if (!counted.has(id)){ counted.add(id); countPlay(id); }
+      } else v.pause();
     });
   }, { root: box, threshold: 0.6 });
   box.querySelectorAll(".short").forEach(s => io.observe(s));
@@ -366,20 +367,26 @@ function renderShorts(){
   });
 }
 
-// ---------- administrador ----------
+// administrador
 async function publish(){
-  if (!S.isAdmin) return say("Só o administrador publica.");
+  if (!S.user) return say("Entra primeiro.");
+  if (!S.isAdmin) return say("Esta conta não é administradora. Sai e entra com jovanygara@gmail.com.");
   const f = $("tfile").files[0], title = $("ttitle").value.trim();
-  if (!f || !title) return say("Põe o título e escolhe um ficheiro.");
+  if (!f) return say("Escolhe um ficheiro.");
+  if (!title) return say("Põe o título.");
   if (f.size > 52428800) return say("Ficheiro acima de 50 MB.");
   say("A enviar...");
-  const path = S.user.id + "/" + Date.now() + "-" + f.name.replace(/[^a-zA-Z0-9.]/g, "_");
-  const up = await db.storage.from("media").upload(path, f);
-  if (up.error) return say(up.error.message);
+  const safe = f.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9.]/g, "_");
+  const path = S.user.id + "/" + Date.now() + "-" + safe;
+  const up = await db.storage.from("media").upload(path, f, { contentType: f.type || undefined });
+  if (up.error) return say("Erro no ficheiro: " + up.error.message);
   const url = db.storage.from("media").getPublicUrl(path).data.publicUrl;
   const kind = $("tkind").value;
   const ins = await db.from("tracks").insert({ artist_id: S.user.id, title, kind, media_url: url });
-  if (ins.error) return say(ins.error.message);
+  if (ins.error){
+    await db.storage.from("media").remove([path]);
+    return say("Erro ao gravar: " + ins.error.message);
+  }
   say("Publicado!"); $("ttitle").value = ""; $("tfile").value = "";
   await loadAll();
 }
@@ -387,4 +394,4 @@ async function publish(){
 init();
 </script>
 </body>
-  </html>
+      </html>
