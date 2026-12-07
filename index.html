@@ -1,98 +1,105 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-AO">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gara Vibes</title>
 <style>
-:root{--bg:#0d0d12;--card:#1b1b24;--input:#2a2a36;--text:#fff;--muted:#aaa;--accent:#e63946;--accent2:#f4a261}
-:root.light{--bg:#f5f5f7;--card:#fff;--input:#e9e9ef;--text:#111;--muted:#555}
+:root{--bg:#07080C;--card:#12141A;--card2:#191C24;--line:rgba(255,255,255,.1);--text:#F5F5F7;--muted:#9CA3AF;--red:#DC2626;--red2:#EF4444;--blue:#2563EB;--blue2:#3B82F6;--wa:#15803D}
+:root.light{--bg:#F4F5F7;--card:#FFFFFF;--card2:#EEF0F3;--line:rgba(0,0,0,.08);--text:#111827;--muted:#6B7280}
 *{box-sizing:border-box;margin:0}
-body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:64px}
-header{background:linear-gradient(135deg,var(--accent),var(--accent2));padding:14px 16px;position:sticky;top:0;z-index:5}
-header .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-header h1{font-size:1.4rem;color:#fff;margin-right:auto}
-#search{flex:1 1 100%;padding:10px 12px;border:0;border-radius:20px;font-size:1rem;background:#fff;color:#111}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid #333;z-index:6}
-nav button{flex:1;background:none;color:var(--muted);padding:10px 2px;font-size:.75rem;border:0}
-nav button.on{color:var(--accent)}
-main{max-width:720px;margin:auto;padding:16px}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:0 0 74px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.top{display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:-.02em;margin-right:auto}
+.logo span{color:var(--red2)}
+#search{width:100%;margin-top:10px;padding:11px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 2px 12px;font-size:.72rem}
+nav button.on{color:var(--blue2);font-weight:700}
+main{max-width:760px;margin:auto;padding:16px}
 section{display:none}
 section.on{display:block}
-h2{margin:18px 0 10px;font-size:1.2rem}
-.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
-.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
-.hero h3{font-size:1.3rem}
+h2{font-size:1.15rem;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--red),var(--blue));color:#fff;border:0;padding:22px}
+.hero h3{font-size:1.4rem;margin:4px 0}
+.hero small{color:rgba(255,255,255,.85)}
 small{color:var(--muted)}
-.hero small{color:#fff0e6}
-input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:0;background:var(--input);color:var(--text);font-size:1rem}
-button.btn{background:var(--accent);color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:.95rem;margin:4px 4px 0 0}
-button.alt{background:var(--input);color:var(--text)}
-button:disabled{opacity:.5}
-audio,video{width:100%;margin-top:8px}
-.msg{color:var(--accent2);margin:8px 0;min-height:1.2em}
+input,textarea,select{width:100%;padding:11px 12px;margin:5px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:1rem}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;padding:10px 16px;border-radius:10px;font-size:.95rem;font-weight:600;margin:4px 4px 0 0;text-decoration:none}
+.btn.blue{background:var(--blue)}
+.btn.wa{background:var(--wa)}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn:disabled{opacity:.5}
 .hidden{display:none!important}
-.policy{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent2);padding-left:10px;margin:8px 0}
-.shorts{height:calc(100vh - 150px);overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:12px;background:#000}
-.short{height:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;position:relative}
-.short video{height:100%;width:100%;object-fit:contain}
-.short .info{position:absolute;bottom:12px;left:12px;right:12px;color:#fff;text-shadow:0 1px 3px #000}
+.msg{color:var(--red2);margin:8px 0;min-height:1.2em;font-size:.95rem}
+.policy{font-size:.85rem;color:var(--muted);border-left:3px solid var(--blue2);padding-left:10px;margin:8px 0}
+audio,video{width:100%;margin-top:8px;border-radius:10px}
 .artist{display:flex;gap:12px;align-items:center}
-.avatar{width:56px;height:56px;border-radius:50%;background:var(--input);object-fit:cover;flex:0 0 56px}
-.grid-ad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-footer{text-align:center;padding:20px;color:var(--muted);font-size:.85rem}
+.avatar{width:56px;height:56px;border-radius:50%;flex:0 0 56px;background:linear-gradient(135deg,var(--red),var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.service strong{display:block;margin-bottom:4px}
+.price{color:var(--red2);font-weight:700}
+.shorts{height:calc(100vh - 170px);overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:14px;background:#000}
+.short{height:100%;scroll-snap-align:start;position:relative;display:flex;align-items:center}
+.short video{height:100%;width:100%;object-fit:contain;background:#000}
+.short .info{position:absolute;bottom:14px;left:14px;right:14px;color:#fff;text-shadow:0 1px 4px #000}
+.theme-opt{display:inline-flex;align-items:center;gap:8px}
+input[type=color]{width:72px;height:44px;padding:3px;border-radius:10px}
+footer{text-align:center;padding:24px 16px;color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
 <header>
-  <div class="row">
-    <h1>Gara Vibes</h1>
-    <button class="btn alt" id="btnLogout" onclick="logout()" hidden>Sair</button>
+  <div class="top">
+    <div class="logo">Gara<span>Vibes</span></div>
+    <button class="btn ghost hidden" id="btnLogout" onclick="logout()">Sair</button>
   </div>
   <input id="search" placeholder="Pesquisar músicas, vídeos ou artistas" oninput="renderAll()">
 </header>
 
 <main>
-  <!-- INÍCIO -->
   <section id="v-home" class="on">
     <div id="hero" class="card hero"></div>
+
     <h2>Novidades</h2>
     <div id="news"></div>
+
     <h2>Os nossos serviços</h2>
-    <div class="grid-ad">
-      <div class="card"><strong>Gravação</strong><br><small>Estúdio e captação</small></div>
-      <div class="card"><strong>Vídeo</strong><br><small>Clipes e reels</small></div>
-      <div class="card"><strong>Divulgação</strong><br><small>Para artistas de Angola</small></div>
-      <div class="card"><strong>Produção</strong><br><small>Beats e arranjos</small></div>
+    <div class="grid">
+      <div class="card service"><strong>Gravação</strong><small>Estúdio e captação</small></div>
+      <div class="card service"><strong>Vídeo</strong><small>Clipes e reels</small></div>
+      <div class="card service"><strong>Divulgação</strong><small>Para artistas de Angola</small></div>
+      <div class="card service"><strong>Produção</strong><small>Beats e arranjos</small></div>
     </div>
-    <div class="card"><strong>Contacto:</strong> <span>[coloca aqui o teu número ou e-mail]</span></div>
+    <div class="card" style="margin-top:12px">
+      <strong>Pacotes a partir de <span class="price">3.000,00 Kz</span></strong>
+      <p class="policy">Promoções com validade limitada. Fala connosco para contratar.</p>
+      <a class="btn wa" href="https://wa.me/244945933102" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </div>
   </section>
 
-  <!-- ARTISTAS -->
   <section id="v-artists">
     <h2>Artistas</h2>
     <div id="artists"></div>
-    <div id="artistDetail" class="hidden"></div>
   </section>
 
-  <!-- VÍDEOS CURTOS -->
   <section id="v-shorts">
     <h2>Vídeos curtos</h2>
     <div id="shorts" class="shorts"></div>
   </section>
 
-  <!-- CONTA / PERFIL -->
   <section id="v-profile">
     <div id="authBox" class="card">
-      <strong>Entra ou cria a tua conta de artista</strong>
+      <strong>Entra ou cria a tua conta</strong>
       <input id="aname" placeholder="Nome artístico (só no cadastro)">
       <input id="aemail" type="email" placeholder="E-mail">
       <input id="apass" type="password" placeholder="Senha (mínimo 6 caracteres)">
-      <div class="policy">
-        <strong>Política:</strong> podes criar conta e seguir artistas. Tu crias o teu perfil e a plataforma publica as músicas e vídeos. Quando chegares a 5000 seguidores, podes registar o teu Express ou IBAN para receber. A regra completa é confirmada com os termos oficiais antes de qualquer pagamento.
-      </div>
+      <div class="policy">Com conta podes seguir artistas e criar o teu perfil. Só o administrador publica músicas e vídeos. O recebimento por Express ou IBAN abre quando chegares a 5000 seguidores, conforme a política publicada.</div>
       <button class="btn" onclick="signup()">Criar conta</button>
-      <button class="btn alt" onclick="login()">Entrar</button>
+      <button class="btn ghost" onclick="login()">Entrar</button>
     </div>
 
     <div id="profileBox" class="card hidden">
@@ -101,38 +108,37 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:.85rem}
       <input id="pphoto" placeholder="Link da foto (opcional)">
       <textarea id="pbio" rows="3" placeholder="Bio"></textarea>
       <div id="payoutBox" class="hidden">
-        <small>Recebimento desbloqueado com 5000 seguidores</small>
-        <select id="pmethod"><option value="">Escolher</option><option value="express">Express</option><option value="iban">IBAN</option></select>
+        <select id="pmethod"><option value="">Escolher Express ou IBAN</option><option value="express">Express</option><option value="iban">IBAN</option></select>
         <input id="pvalue" placeholder="Número Express ou IBAN">
       </div>
       <p id="pLocked" class="policy"></p>
       <button class="btn" onclick="saveProfile()">Guardar</button>
-      <div id="myStats"></div>
+      <p id="myStats" class="msg" style="color:var(--blue2)"></p>
     </div>
 
     <div id="adminBox" class="card hidden">
       <strong>Publicar (só administrador)</strong>
       <input id="ttitle" placeholder="Título">
-      <select id="tkind"><option value="video">Vídeo curto (reel)</option><option value="audio">Música / vídeo grande</option></select>
+      <select id="tkind"><option value="video">Vídeo curto (reel)</option><option value="audio">Música ou vídeo grande</option></select>
       <input id="tfile" type="file" accept="audio/*,video/*">
-      <button class="btn" onclick="publish()">Publicar</button>
+      <button class="btn blue" onclick="publish()">Publicar</button>
     </div>
     <p id="msg" class="msg"></p>
   </section>
 
-  <!-- CONFIGURAÇÃO -->
   <section id="v-settings">
     <h2>Configuração</h2>
     <div class="card">
       <strong>Tema</strong><br>
       <button class="btn" onclick="setTheme('dark')">Escuro</button>
-      <button class="btn alt" onclick="setTheme('light')">Claro</button>
+      <button class="btn ghost" onclick="setTheme('light')">Claro</button>
     </div>
     <div class="card">
       <strong>Cor de destaque</strong><br>
-      <input type="color" id="accent" value="#e63946" oninput="setAccent(this.value)" style="width:80px;height:40px;padding:2px">
+      <input type="color" id="accent" value="#DC2626" oninput="setAccent(this.value)">
+      <button class="btn ghost" onclick="resetAccent()">Repor vermelho</button>
     </div>
-    <div class="card"><small>Privacidade e termos completos serão publicados aqui antes do lançamento.</small></div>
+    <div class="card"><small>Termos, privacidade e política de pagamentos serão publicados aqui antes do lançamento.</small></div>
   </section>
 </main>
 
@@ -152,9 +158,10 @@ const db = supabase.createClient(
   "sb_publishable_TxIm8viUp-bCg2WQSbvjrA_meluZq0T"
 );
 const $ = id => document.getElementById(id);
-const S = { user:null, isAdmin:false, profile:null, followed:new Set(), tracks:[], artists:[], stats:{} };
+const S = { user:null, isAdmin:false, profile:null, followed:new Set(), tracks:[], artists:[] };
 const say = t => { $("msg").textContent = t; };
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n => (n || "?").split(" ").map(p => p[0]).join("").slice(0,2).toUpperCase();
 
 // ---------- navegação ----------
 function show(v){
@@ -162,19 +169,31 @@ function show(v){
   $("v-" + v).classList.add("on");
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
 }
-// (ids das secções: home, artists, shorts, profile, settings)
-function showSection(name){ show(name); }
 
-// ---------- tema ----------
-function setTheme(t){ document.documentElement.classList.toggle("light", t === "light"); try{ localStorage.setItem("gv_theme", t); }catch(e){} }
+// ---------- tema e cor (seguros) ----------
+const HEX = /^#[0-9a-f]{6}$/i;
+function setTheme(t){
+  document.documentElement.classList.toggle("light", t === "light");
+  try{ localStorage.setItem("gv_theme", t); }catch(e){}
+}
 function setAccent(c){
-  document.documentElement.style.setProperty("--accent", c);
+  if (!HEX.test(c)) return;
+  document.documentElement.style.setProperty("--red", c);
+  document.documentElement.style.setProperty("--red2", c);
   try{ localStorage.setItem("gv_accent", c); }catch(e){}
+  $("accent").value = c;
+}
+function resetAccent(){
+  document.documentElement.style.removeProperty("--red");
+  document.documentElement.style.removeProperty("--red2");
+  try{ localStorage.removeItem("gv_accent"); }catch(e){}
+  $("accent").value = "#DC2626";
 }
 (function applyPrefs(){
   try{
     if (localStorage.getItem("gv_theme") === "light") document.documentElement.classList.add("light");
-    const a = localStorage.getItem("gv_accent"); if (a){ document.documentElement.style.setProperty("--accent", a); $("accent").value = a; }
+    const a = localStorage.getItem("gv_accent");
+    if (a && HEX.test(a)) setAccent(a); else localStorage.removeItem("gv_accent");
   }catch(e){}
 })();
 
@@ -188,10 +207,10 @@ async function init(){
 
 async function setSession(user){
   S.user = user; S.isAdmin = false; S.profile = null; S.followed = new Set();
-  $("btnLogout").hidden = !user;
+  $("btnLogout").classList.toggle("hidden", !user);
   $("authBox").classList.toggle("hidden", !!user);
   $("profileBox").classList.toggle("hidden", !user);
-  if (!user) return renderAll();
+  if (!user){ $("adminBox").classList.add("hidden"); return renderAll(); }
 
   const [adm, prof, fol] = await Promise.all([
     db.from("admins").select("user_id").eq("user_id", user.id),
@@ -202,8 +221,11 @@ async function setSession(user){
   S.profile = prof.data;
   S.followed = new Set((fol.data || []).map(r => r.artist_id));
   $("adminBox").classList.toggle("hidden", !S.isAdmin);
-  if (S.profile){ $("pname").value = S.profile.name || ""; $("pphoto").value = S.profile.photo_url || ""; $("pbio").value = S.profile.bio || ""; }
-  renderProfile();
+  if (S.profile){
+    $("pname").value = S.profile.name || "";
+    $("pphoto").value = S.profile.photo_url || "";
+    $("pbio").value = S.profile.bio || "";
+  }
   renderAll();
 }
 
@@ -221,27 +243,31 @@ async function login(){
 }
 async function logout(){ await db.auth.signOut(); say("Sessão terminada."); }
 
-// ---------- perfil do artista ----------
+// ---------- perfil ----------
 function renderProfile(){
-  if (!S.user || !S.profile) return;
-  const st = S.stats[S.user.id] || { followers:0, plays:0 };
-  const unlocked = st.followers >= 5000;
+  if (!S.user) return;
+  const a = S.artists.find(x => x.id === S.user.id) || { followers:0, plays:0 };
+  const unlocked = a.followers >= 5000;
   $("payoutBox").classList.toggle("hidden", !unlocked);
-  $("pLocked").textContent = unlocked ? "" : `Faltam ${5000 - st.followers} seguidores para desbloquear o recebimento.`;
-  $("myStats").innerHTML = `<p class="msg">Seguidores: ${st.followers} · Plays: ${st.plays}</p>`;
+  $("pLocked").textContent = unlocked ? "" : `Faltam ${5000 - a.followers} seguidores para desbloquear o recebimento.`;
+  $("myStats").textContent = `Seguidores: ${a.followers} · Plays: ${a.plays}`;
 }
 async function saveProfile(){
   if (!S.user) return say("Entra primeiro.");
-  const upd = { name: $("pname").value.trim() || "Artista", photo_url: $("pphoto").value.trim() || null, bio: $("pbio").value.trim() || null };
-  const st = S.stats[S.user.id] || { followers:0 };
-  if (st.followers >= 5000 && $("pmethod").value){
+  const upd = {
+    name: $("pname").value.trim() || "Artista",
+    photo_url: $("pphoto").value.trim() || null,
+    bio: $("pbio").value.trim() || null
+  };
+  const a = S.artists.find(x => x.id === S.user.id);
+  if (a && a.followers >= 5000 && $("pmethod").value){
     upd.payout_method = $("pmethod").value;
     upd.payout_value = $("pvalue").value.trim() || null;
   }
   const { error } = await db.from("artists").update(upd).eq("id", S.user.id);
   if (error) return say(error.message);
   say("Perfil guardado!");
-  await setSession(S.user);
+  await loadAll();
 }
 
 // ---------- dados ----------
@@ -252,8 +278,6 @@ async function loadAll(){
   ]);
   S.tracks = t.data || [];
   S.artists = a.data || [];
-  S.stats = {};
-  S.artists.forEach(x => S.stats[x.id] = { followers:x.followers, plays:x.plays, name:x.name });
   renderAll();
 }
 
@@ -262,14 +286,11 @@ function match(text){
   return !q || String(text).toLowerCase().includes(q);
 }
 
-function renderAll(){
-  renderHome(); renderArtists(); renderShorts(); renderProfile();
-}
+function renderAll(){ renderHome(); renderArtists(); renderShorts(); renderProfile(); }
 
 function trackCard(t){
-  const artist = t.artists ? t.artists.name : "";
   const c = document.createElement("div"); c.className = "card";
-  c.innerHTML = `<strong>${esc(t.title)}</strong><br><small>${esc(artist)} · ${t.plays} plays</small>`;
+  c.innerHTML = `<strong>${esc(t.title)}</strong><br><small>${esc(t.artists?.name || "")} · ${t.plays} plays</small>`;
   const m = document.createElement(t.kind === "video" ? "video" : "audio");
   m.controls = true; m.preload = "none"; m.src = t.media_url;
   m.addEventListener("play", () => db.rpc("increment_plays", { track_id: t.id }), { once:true });
@@ -279,12 +300,11 @@ function trackCard(t){
 
 function renderHome(){
   const list = S.tracks.filter(t => match(t.title + " " + (t.artists?.name || "")));
-  const hero = $("hero");
-  hero.innerHTML = list.length
+  $("hero").innerHTML = list.length
     ? `<small>Destaque</small><h3>${esc(list[0].title)}</h3><small>${esc(list[0].artists?.name || "")}</small>`
-    : `<h3>Gara Vibes</h3><small>O talento de Angola para o mundo. Artistas em breve.</small>`;
+    : `<small>Bem-vindo</small><h3>O talento de Angola para o mundo</h3><small>Os artistas começam a aparecer aqui em breve.</small>`;
   const news = $("news"); news.innerHTML = "";
-  if (!list.length) news.innerHTML = `<div class="card"><small>Ainda não há publicações.</small></div>`;
+  if (!list.length){ news.innerHTML = `<div class="card"><small>Ainda não há publicações.</small></div>`; return; }
   list.slice(0, 30).forEach(t => news.append(trackCard(t)));
 }
 
@@ -294,10 +314,13 @@ function renderArtists(){
   if (!list.length){ box.innerHTML = `<div class="card"><small>Artistas em breve. Cria o teu perfil para entrar!</small></div>`; return; }
   list.forEach(a => {
     const c = document.createElement("div"); c.className = "card artist";
-    c.innerHTML = `<img class="avatar" src="${esc(a.photo_url || "")}" onerror="this.style.visibility='hidden'">
+    const img = a.photo_url ? `<img src="${esc(a.photo_url)}" alt="" onerror="this.remove()">` : "";
+    c.innerHTML = `<div class="avatar">${img}${a.photo_url ? "" : esc(initials(a.name))}</div>
       <div style="flex:1"><strong>${esc(a.name)}</strong><br><small>${a.followers} seguidores · ${a.plays} plays</small></div>`;
-    const b = document.createElement("button"); b.className = "btn " + (S.followed.has(a.id) ? "alt" : "");
-    b.textContent = S.followed.has(a.id) ? "Seguindo" : "Seguir";
+    const b = document.createElement("button");
+    const following = S.followed.has(a.id);
+    b.className = "btn " + (following ? "ghost" : "");
+    b.textContent = following ? "Seguindo" : "Seguir";
     b.onclick = () => toggleFollow(a.id);
     c.append(b);
     box.append(c);
@@ -305,7 +328,7 @@ function renderArtists(){
 }
 
 async function toggleFollow(artistId){
-  if (!S.user) return show("profile");
+  if (!S.user){ show("profile"); return say("Entra para seguir artistas."); }
   if (S.followed.has(artistId)){
     await db.from("follows").delete().eq("follower_id", S.user.id).eq("artist_id", artistId);
     S.followed.delete(artistId);
@@ -320,27 +343,27 @@ function renderShorts(){
   const box = $("shorts"); box.innerHTML = "";
   const vids = S.tracks.filter(t => t.kind === "video" && match(t.title + " " + (t.artists?.name || "")));
   if (!vids.length){ box.innerHTML = `<div class="short"><small style="color:#fff;margin:auto">Ainda não há vídeos curtos.</small></div>`; return; }
-  // fila infinita: repete a lista ao chegar ao fim
   const feed = [...vids, ...vids, ...vids];
   feed.forEach(t => {
     const d = document.createElement("div"); d.className = "short";
-    d.innerHTML = `<video src="${esc(t.media_url)}" loop playsinline preload="metadata"></video>
-      <div class="info"><strong>${esc(t.title)}</strong><br><small>${esc(t.artists?.name || "")} · ${t.plays} plays</small></div>`;
+    d.innerHTML = `<video src="${esc(t.media_url)}" muted loop playsinline preload="metadata"></video>
+      <div class="info"><strong>${esc(t.title)}</strong><br><small style="color:#ddd">${esc(t.artists?.name || "")} · ${t.plays} plays</small></div>`;
+    d.querySelector("video").addEventListener("click", e => { e.target.muted = !e.target.muted; });
     box.append(d);
   });
-  const videos = box.querySelectorAll("video");
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => {
-      const v = e.target;
-      if (e.isIntersecting){ v.play().catch(()=>{}); v.addEventListener("play", () => {}, {once:true}); }
+      const v = e.target.querySelector("video");
+      if (!v) return;
+      if (e.isIntersecting){ v.play().catch(()=>{}); db.rpc("increment_plays", { track_id: vids[0] && 0 }).catch(()=>{}); }
       else v.pause();
     });
   }, { root: box, threshold: 0.6 });
-  videos.forEach(v => io.observe(v));
-  box.addEventListener("scroll", () => {
-    if (box.scrollTop > box.scrollHeight - box.clientHeight * 2){ box.scrollTop = box.clientHeight * vids.length; }
-  });
+  box.querySelectorAll(".short").forEach(s => io.observe(s));
   box.scrollTop = box.clientHeight * vids.length;
+  box.addEventListener("scroll", () => {
+    if (box.scrollTop > box.scrollHeight - box.clientHeight * 2) box.scrollTop = box.clientHeight * vids.length;
+  });
 }
 
 // ---------- administrador ----------
@@ -364,4 +387,4 @@ async function publish(){
 init();
 </script>
 </body>
-    </html>
+  </html>
