@@ -2,53 +2,366 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gara Vibes</title>
 <style>
+:root{--bg:#0d0d12;--card:#1b1b24;--input:#2a2a36;--text:#fff;--muted:#aaa;--accent:#e63946;--accent2:#f4a261}
+:root.light{--bg:#f5f5f7;--card:#fff;--input:#e9e9ef;--text:#111;--muted:#555}
 *{box-sizing:border-box;margin:0}
-body{font-family:system-ui,sans-serif;background:#0d0d12;color:#fff;line-height:1.5}
-header{padding:40px 20px;text-align:center;background:linear-gradient(135deg,#e63946,#f4a261)}
-h1{font-size:2.2rem}
-main{padding:20px;max-width:700px;margin:auto}
-h2{margin:24px 0 12px}
-.card{background:#1b1b24;border-radius:12px;padding:16px;margin-bottom:12px}
-small{color:#aaa}
-input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0;background:#2a2a36;color:#fff;font-size:1rem}
-button{background:#e63946;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-size:1rem;margin:6px 6px 0 0}
-button.alt{background:#2a2a36}
-audio,video{width:100%;margin-top:10px}
-#msg{color:#f4a261;margin-top:8px}
-footer{text-align:center;padding:24px;color:#888}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:64px}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));padding:14px 16px;position:sticky;top:0;z-index:5}
+header .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.4rem;color:#fff;margin-right:auto}
+#search{flex:1 1 100%;padding:10px 12px;border:0;border-radius:20px;font-size:1rem;background:#fff;color:#111}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid #333;z-index:6}
+nav button{flex:1;background:none;color:var(--muted);padding:10px 2px;font-size:.75rem;border:0}
+nav button.on{color:var(--accent)}
+main{max-width:720px;margin:auto;padding:16px}
+section{display:none}
+section.on{display:block}
+h2{margin:18px 0 10px;font-size:1.2rem}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.hero h3{font-size:1.3rem}
+small{color:var(--muted)}
+.hero small{color:#fff0e6}
+input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:0;background:var(--input);color:var(--text);font-size:1rem}
+button.btn{background:var(--accent);color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:.95rem;margin:4px 4px 0 0}
+button.alt{background:var(--input);color:var(--text)}
+button:disabled{opacity:.5}
+audio,video{width:100%;margin-top:8px}
+.msg{color:var(--accent2);margin:8px 0;min-height:1.2em}
+.hidden{display:none!important}
+.policy{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent2);padding-left:10px;margin:8px 0}
+.shorts{height:calc(100vh - 150px);overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:12px;background:#000}
+.short{height:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;position:relative}
+.short video{height:100%;width:100%;object-fit:contain}
+.short .info{position:absolute;bottom:12px;left:12px;right:12px;color:#fff;text-shadow:0 1px 3px #000}
+.artist{display:flex;gap:12px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--input);object-fit:cover;flex:0 0 56px}
+.grid-ad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
 <header>
-  <h1>Gara Vibes</h1>
-  <p>O talento de Angola para o mundo</p>
+  <div class="row">
+    <h1>Gara Vibes</h1>
+    <button class="btn alt" id="btnLogout" onclick="logout()" hidden>Sair</button>
+  </div>
+  <input id="search" placeholder="Pesquisar músicas, vídeos ou artistas" oninput="renderAll()">
 </header>
+
 <main>
-  <div id="guest" class="card">
-    <strong>Entra ou cria a tua conta de artista</strong>
-    <input id="name" placeholder="Nome artístico (só no cadastro)">
-    <input id="email" type="email" placeholder="E-mail">
-    <input id="pass" type="password" placeholder="Senha (mínimo 6 letras)">
-    <button onclick="signup()">Criar conta</button>
-    <button class="alt" onclick="login()">Entrar</button>
-  </div>
+  <!-- INÍCIO -->
+  <section id="v-home" class="on">
+    <div id="hero" class="card hero"></div>
+    <h2>Novidades</h2>
+    <div id="news"></div>
+    <h2>Os nossos serviços</h2>
+    <div class="grid-ad">
+      <div class="card"><strong>Gravação</strong><br><small>Estúdio e captação</small></div>
+      <div class="card"><strong>Vídeo</strong><br><small>Clipes e reels</small></div>
+      <div class="card"><strong>Divulgação</strong><br><small>Para artistas de Angola</small></div>
+      <div class="card"><strong>Produção</strong><br><small>Beats e arranjos</small></div>
+    </div>
+    <div class="card"><strong>Contacto:</strong> <span>[coloca aqui o teu número ou e-mail]</span></div>
+  </section>
 
-  <div id="artist" class="card" hidden>
-    <strong>Publicar música ou vídeo</strong>
-    <input id="title" placeholder="Título">
-    <input id="file" type="file" accept="audio/*,video/*">
-    <button onclick="upload()">Publicar</button>
-    <button class="alt" onclick="logout()">Sair</button>
-  </div>
-  <p id="msg"></p>
+  <!-- ARTISTAS -->
+  <section id="v-artists">
+    <h2>Artistas</h2>
+    <div id="artists"></div>
+    <div id="artistDetail" class="hidden"></div>
+  </section>
 
-  <h2>Novidades</h2>
-  <div id="tracks">A carregar...</div>
+  <!-- VÍDEOS CURTOS -->
+  <section id="v-shorts">
+    <h2>Vídeos curtos</h2>
+    <div id="shorts" class="shorts"></div>
+  </section>
+
+  <!-- CONTA / PERFIL -->
+  <section id="v-profile">
+    <div id="authBox" class="card">
+      <strong>Entra ou cria a tua conta de artista</strong>
+      <input id="aname" placeholder="Nome artístico (só no cadastro)">
+      <input id="aemail" type="email" placeholder="E-mail">
+      <input id="apass" type="password" placeholder="Senha (mínimo 6 caracteres)">
+      <div class="policy">
+        <strong>Política:</strong> podes criar conta e seguir artistas. Tu crias o teu perfil e a plataforma publica as músicas e vídeos. Quando chegares a 5000 seguidores, podes registar o teu Express ou IBAN para receber. A regra completa é confirmada com os termos oficiais antes de qualquer pagamento.
+      </div>
+      <button class="btn" onclick="signup()">Criar conta</button>
+      <button class="btn alt" onclick="login()">Entrar</button>
+    </div>
+
+    <div id="profileBox" class="card hidden">
+      <strong>O meu perfil</strong>
+      <input id="pname" placeholder="Nome artístico">
+      <input id="pphoto" placeholder="Link da foto (opcional)">
+      <textarea id="pbio" rows="3" placeholder="Bio"></textarea>
+      <div id="payoutBox" class="hidden">
+        <small>Recebimento desbloqueado com 5000 seguidores</small>
+        <select id="pmethod"><option value="">Escolher</option><option value="express">Express</option><option value="iban">IBAN</option></select>
+        <input id="pvalue" placeholder="Número Express ou IBAN">
+      </div>
+      <p id="pLocked" class="policy"></p>
+      <button class="btn" onclick="saveProfile()">Guardar</button>
+      <div id="myStats"></div>
+    </div>
+
+    <div id="adminBox" class="card hidden">
+      <strong>Publicar (só administrador)</strong>
+      <input id="ttitle" placeholder="Título">
+      <select id="tkind"><option value="video">Vídeo curto (reel)</option><option value="audio">Música / vídeo grande</option></select>
+      <input id="tfile" type="file" accept="audio/*,video/*">
+      <button class="btn" onclick="publish()">Publicar</button>
+    </div>
+    <p id="msg" class="msg"></p>
+  </section>
+
+  <!-- CONFIGURAÇÃO -->
+  <section id="v-settings">
+    <h2>Configuração</h2>
+    <div class="card">
+      <strong>Tema</strong><br>
+      <button class="btn" onclick="setTheme('dark')">Escuro</button>
+      <button class="btn alt" onclick="setTheme('light')">Claro</button>
+    </div>
+    <div class="card">
+      <strong>Cor de destaque</strong><br>
+      <input type="color" id="accent" value="#e63946" oninput="setAccent(this.value)" style="width:80px;height:40px;padding:2px">
+    </div>
+    <div class="card"><small>Privacidade e termos completos serão publicados aqui antes do lançamento.</small></div>
+  </section>
 </main>
+
+<nav>
+  <button class="on" data-v="home" onclick="show('home')">Início</button>
+  <button data-v="artists" onclick="show('artists')">Artistas</button>
+  <button data-v="shorts" onclick="show('shorts')">Shorts</button>
+  <button data-v="profile" onclick="show('profile')">Conta</button>
+  <button data-v="settings" onclick="show('settings')">Config</button>
+</nav>
 <footer>© 2026 Gara Vibes</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<scr
+<script>
+const db = supabase.createClient(
+  "https://giisnpfqkaybpsajjazl.supabase.co",
+  "sb_publishable_TxIm8viUp-bCg2WQSbvjrA_meluZq0T"
+);
+const $ = id => document.getElementById(id);
+const S = { user:null, isAdmin:false, profile:null, followed:new Set(), tracks:[], artists:[], stats:{} };
+const say = t => { $("msg").textContent = t; };
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- navegação ----------
+function show(v){
+  document.querySelectorAll("section").forEach(s => s.classList.remove("on"));
+  $("v-" + v).classList.add("on");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+// (ids das secções: home, artists, shorts, profile, settings)
+function showSection(name){ show(name); }
+
+// ---------- tema ----------
+function setTheme(t){ document.documentElement.classList.toggle("light", t === "light"); try{ localStorage.setItem("gv_theme", t); }catch(e){} }
+function setAccent(c){
+  document.documentElement.style.setProperty("--accent", c);
+  try{ localStorage.setItem("gv_accent", c); }catch(e){}
+}
+(function applyPrefs(){
+  try{
+    if (localStorage.getItem("gv_theme") === "light") document.documentElement.classList.add("light");
+    const a = localStorage.getItem("gv_accent"); if (a){ document.documentElement.style.setProperty("--accent", a); $("accent").value = a; }
+  }catch(e){}
+})();
+
+// ---------- sessão ----------
+async function init(){
+  const { data } = await db.auth.getSession();
+  await setSession(data.session ? data.session.user : null);
+  db.auth.onAuthStateChange((_e, s) => setSession(s ? s.user : null));
+  await loadAll();
+}
+
+async function setSession(user){
+  S.user = user; S.isAdmin = false; S.profile = null; S.followed = new Set();
+  $("btnLogout").hidden = !user;
+  $("authBox").classList.toggle("hidden", !!user);
+  $("profileBox").classList.toggle("hidden", !user);
+  if (!user) return renderAll();
+
+  const [adm, prof, fol] = await Promise.all([
+    db.from("admins").select("user_id").eq("user_id", user.id),
+    db.from("artists").select("*").eq("id", user.id).maybeSingle(),
+    db.from("follows").select("artist_id").eq("follower_id", user.id)
+  ]);
+  S.isAdmin = !!(adm.data && adm.data.length);
+  S.profile = prof.data;
+  S.followed = new Set((fol.data || []).map(r => r.artist_id));
+  $("adminBox").classList.toggle("hidden", !S.isAdmin);
+  if (S.profile){ $("pname").value = S.profile.name || ""; $("pphoto").value = S.profile.photo_url || ""; $("pbio").value = S.profile.bio || ""; }
+  renderProfile();
+  renderAll();
+}
+
+async function signup(){
+  const { data, error } = await db.auth.signUp({
+    email: $("aemail").value.trim(), password: $("apass").value,
+    options: { data: { name: $("aname").value.trim() } }
+  });
+  if (error) return say(error.message);
+  say(data.session ? "Conta criada!" : "Conta criada! Confirma o e-mail e depois entra.");
+}
+async function login(){
+  const { error } = await db.auth.signInWithPassword({ email: $("aemail").value.trim(), password: $("apass").value });
+  say(error ? error.message : "Bem-vindo!");
+}
+async function logout(){ await db.auth.signOut(); say("Sessão terminada."); }
+
+// ---------- perfil do artista ----------
+function renderProfile(){
+  if (!S.user || !S.profile) return;
+  const st = S.stats[S.user.id] || { followers:0, plays:0 };
+  const unlocked = st.followers >= 5000;
+  $("payoutBox").classList.toggle("hidden", !unlocked);
+  $("pLocked").textContent = unlocked ? "" : `Faltam ${5000 - st.followers} seguidores para desbloquear o recebimento.`;
+  $("myStats").innerHTML = `<p class="msg">Seguidores: ${st.followers} · Plays: ${st.plays}</p>`;
+}
+async function saveProfile(){
+  if (!S.user) return say("Entra primeiro.");
+  const upd = { name: $("pname").value.trim() || "Artista", photo_url: $("pphoto").value.trim() || null, bio: $("pbio").value.trim() || null };
+  const st = S.stats[S.user.id] || { followers:0 };
+  if (st.followers >= 5000 && $("pmethod").value){
+    upd.payout_method = $("pmethod").value;
+    upd.payout_value = $("pvalue").value.trim() || null;
+  }
+  const { error } = await db.from("artists").update(upd).eq("id", S.user.id);
+  if (error) return say(error.message);
+  say("Perfil guardado!");
+  await setSession(S.user);
+}
+
+// ---------- dados ----------
+async function loadAll(){
+  const [t, a] = await Promise.all([
+    db.from("tracks").select("id,title,kind,media_url,plays,created_at,artist_id,artists(name,photo_url)").order("created_at",{ascending:false}).limit(200),
+    db.from("artist_stats").select("*").order("followers",{ascending:false})
+  ]);
+  S.tracks = t.data || [];
+  S.artists = a.data || [];
+  S.stats = {};
+  S.artists.forEach(x => S.stats[x.id] = { followers:x.followers, plays:x.plays, name:x.name });
+  renderAll();
+}
+
+function match(text){
+  const q = $("search").value.trim().toLowerCase();
+  return !q || String(text).toLowerCase().includes(q);
+}
+
+function renderAll(){
+  renderHome(); renderArtists(); renderShorts(); renderProfile();
+}
+
+function trackCard(t){
+  const artist = t.artists ? t.artists.name : "";
+  const c = document.createElement("div"); c.className = "card";
+  c.innerHTML = `<strong>${esc(t.title)}</strong><br><small>${esc(artist)} · ${t.plays} plays</small>`;
+  const m = document.createElement(t.kind === "video" ? "video" : "audio");
+  m.controls = true; m.preload = "none"; m.src = t.media_url;
+  m.addEventListener("play", () => db.rpc("increment_plays", { track_id: t.id }), { once:true });
+  c.append(m);
+  return c;
+}
+
+function renderHome(){
+  const list = S.tracks.filter(t => match(t.title + " " + (t.artists?.name || "")));
+  const hero = $("hero");
+  hero.innerHTML = list.length
+    ? `<small>Destaque</small><h3>${esc(list[0].title)}</h3><small>${esc(list[0].artists?.name || "")}</small>`
+    : `<h3>Gara Vibes</h3><small>O talento de Angola para o mundo. Artistas em breve.</small>`;
+  const news = $("news"); news.innerHTML = "";
+  if (!list.length) news.innerHTML = `<div class="card"><small>Ainda não há publicações.</small></div>`;
+  list.slice(0, 30).forEach(t => news.append(trackCard(t)));
+}
+
+function renderArtists(){
+  const box = $("artists"); box.innerHTML = "";
+  const list = S.artists.filter(a => match(a.name));
+  if (!list.length){ box.innerHTML = `<div class="card"><small>Artistas em breve. Cria o teu perfil para entrar!</small></div>`; return; }
+  list.forEach(a => {
+    const c = document.createElement("div"); c.className = "card artist";
+    c.innerHTML = `<img class="avatar" src="${esc(a.photo_url || "")}" onerror="this.style.visibility='hidden'">
+      <div style="flex:1"><strong>${esc(a.name)}</strong><br><small>${a.followers} seguidores · ${a.plays} plays</small></div>`;
+    const b = document.createElement("button"); b.className = "btn " + (S.followed.has(a.id) ? "alt" : "");
+    b.textContent = S.followed.has(a.id) ? "Seguindo" : "Seguir";
+    b.onclick = () => toggleFollow(a.id);
+    c.append(b);
+    box.append(c);
+  });
+}
+
+async function toggleFollow(artistId){
+  if (!S.user) return show("profile");
+  if (S.followed.has(artistId)){
+    await db.from("follows").delete().eq("follower_id", S.user.id).eq("artist_id", artistId);
+    S.followed.delete(artistId);
+  } else {
+    await db.from("follows").insert({ follower_id: S.user.id, artist_id: artistId });
+    S.followed.add(artistId);
+  }
+  await loadAll();
+}
+
+function renderShorts(){
+  const box = $("shorts"); box.innerHTML = "";
+  const vids = S.tracks.filter(t => t.kind === "video" && match(t.title + " " + (t.artists?.name || "")));
+  if (!vids.length){ box.innerHTML = `<div class="short"><small style="color:#fff;margin:auto">Ainda não há vídeos curtos.</small></div>`; return; }
+  // fila infinita: repete a lista ao chegar ao fim
+  const feed = [...vids, ...vids, ...vids];
+  feed.forEach(t => {
+    const d = document.createElement("div"); d.className = "short";
+    d.innerHTML = `<video src="${esc(t.media_url)}" loop playsinline preload="metadata"></video>
+      <div class="info"><strong>${esc(t.title)}</strong><br><small>${esc(t.artists?.name || "")} · ${t.plays} plays</small></div>`;
+    box.append(d);
+  });
+  const videos = box.querySelectorAll("video");
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting){ v.play().catch(()=>{}); v.addEventListener("play", () => {}, {once:true}); }
+      else v.pause();
+    });
+  }, { root: box, threshold: 0.6 });
+  videos.forEach(v => io.observe(v));
+  box.addEventListener("scroll", () => {
+    if (box.scrollTop > box.scrollHeight - box.clientHeight * 2){ box.scrollTop = box.clientHeight * vids.length; }
+  });
+  box.scrollTop = box.clientHeight * vids.length;
+}
+
+// ---------- administrador ----------
+async function publish(){
+  if (!S.isAdmin) return say("Só o administrador publica.");
+  const f = $("tfile").files[0], title = $("ttitle").value.trim();
+  if (!f || !title) return say("Põe o título e escolhe um ficheiro.");
+  if (f.size > 52428800) return say("Ficheiro acima de 50 MB.");
+  say("A enviar...");
+  const path = S.user.id + "/" + Date.now() + "-" + f.name.replace(/[^a-zA-Z0-9.]/g, "_");
+  const up = await db.storage.from("media").upload(path, f);
+  if (up.error) return say(up.error.message);
+  const url = db.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const kind = $("tkind").value;
+  const ins = await db.from("tracks").insert({ artist_id: S.user.id, title, kind, media_url: url });
+  if (ins.error) return say(ins.error.message);
+  say("Publicado!"); $("ttitle").value = ""; $("tfile").value = "";
+  await loadAll();
+}
+
+init();
+</script>
+</body>
+    </html>
