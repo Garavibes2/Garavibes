@@ -82,6 +82,48 @@ function Cartao({ track }: { track: Track }) {
   );
 }
 
+function Politica() {
+  return (
+    <div className="space-y-3 rounded-2xl border border-amber-300/30 bg-white/5 p-4 text-sm">
+      <p className="font-semibold text-amber-300">Política para artistas</p>
+
+      <p className="font-semibold">1. Criar conta e perfil</p>
+      <p className="text-purple-100/80">
+        Criar conta de artista e perfil é gratuito. Podes seguir outros artistas e ser seguido por fãs.
+      </p>
+
+      <p className="font-semibold">2. Quem publica</p>
+      <p className="text-purple-100/80">
+        Só a administração da Gara Vibes publica músicas e vídeos na plataforma. Os artistas gerem o próprio perfil.
+      </p>
+
+      <p className="font-semibold">3. Os teus direitos</p>
+      <p className="text-purple-100/80">
+        Continuas a ser o dono das tuas músicas e dos teus vídeos. Ao enviar material para a plataforma, autorizas apenas que ele seja exibido no site, sem transferir os teus direitos.
+      </p>
+
+      <p className="font-semibold">4. Seguidores e contagens</p>
+      <p className="text-purple-100/80">
+        Os seguidores e as reproduções são contados pela plataforma. Contas falsas ou manipulação podem ser removidas, e a contagem ajustada.
+      </p>
+
+      <p className="font-semibold">5. Recebimento por Express ou IBAN</p>
+      <p className="text-purple-100/80">
+        O campo de recebimento por Express ou IBAN só aparece quando o teu perfil chegar a <strong>5000 seguidores</strong>. Os valores e as condições de pagamento serão publicados antes de qualquer pagamento. A plataforma não garante rendimentos.
+      </p>
+
+      <p className="font-semibold">6. Conteúdo</p>
+      <p className="text-purple-100/80">
+        Não envies conteúdo sem autorização dos direitos, nem conteúdo ilegal ou ofensivo. A administração pode remover conteúdo que viole estas regras.
+      </p>
+
+      <p className="text-xs text-purple-200/60">
+        Rascunho: estes termos serão revistos por um advogado em Angola antes de entrarem em vigor.
+      </p>
+    </div>
+  );
+}
+
 function PerfilArtista() {
   const [nome, setNome] = useState("");
   const [bio, setBio] = useState("");
@@ -218,23 +260,23 @@ function Perfil() {
 
   if (!utilizador) {
     return (
-      <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-        <p className="text-sm text-purple-200/80">
-          Podes criar conta e perfil gratuitamente e seguir artistas. Só a administração publica músicas e vídeos. O recebimento por Express ou IBAN abre quando chegares a 5000 seguidores.
-        </p>
-        <div className="flex gap-2">
-          <button onClick={() => setModo("entrar")} className={`flex-1 rounded-lg p-2 font-semibold ${modo === "entrar" ? "bg-purple-600" : "bg-white/10"}`}>Entrar</button>
-          <button onClick={() => setModo("criar")} className={`flex-1 rounded-lg p-2 font-semibold ${modo === "criar" ? "bg-purple-600" : "bg-white/10"}`}>Criar conta de artista</button>
+      <div className="space-y-4">
+        <Politica />
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="flex gap-2">
+            <button onClick={() => setModo("entrar")} className={`flex-1 rounded-lg p-2 font-semibold ${modo === "entrar" ? "bg-purple-600" : "bg-white/10"}`}>Entrar</button>
+            <button onClick={() => setModo("criar")} className={`flex-1 rounded-lg p-2 font-semibold ${modo === "criar" ? "bg-purple-600" : "bg-white/10"}`}>Criar conta de artista</button>
+          </div>
+          {modo === "criar" && (
+            <input className="w-full rounded-lg bg-white/10 p-3" placeholder="Nome artístico" value={nome} onChange={(e) => setNome(e.target.value)} />
+          )}
+          <input className="w-full rounded-lg bg-white/10 p-3" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input className="w-full rounded-lg bg-white/10 p-3" type="password" placeholder="Senha (mínimo 6 caracteres)" value={senha} onChange={(e) => setSenha(e.target.value)} />
+          <button onClick={modo === "entrar" ? onEntrar : onCriar} className="w-full rounded-lg bg-purple-600 p-3 font-semibold">
+            {modo === "entrar" ? "Entrar" : "Criar conta"}
+          </button>
+          {msg && <p className="text-sm text-amber-300">{msg}</p>}
         </div>
-        {modo === "criar" && (
-          <input className="w-full rounded-lg bg-white/10 p-3" placeholder="Nome artístico" value={nome} onChange={(e) => setNome(e.target.value)} />
-        )}
-        <input className="w-full rounded-lg bg-white/10 p-3" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className="w-full rounded-lg bg-white/10 p-3" type="password" placeholder="Senha (mínimo 6 caracteres)" value={senha} onChange={(e) => setSenha(e.target.value)} />
-        <button onClick={modo === "entrar" ? onEntrar : onCriar} className="w-full rounded-lg bg-purple-600 p-3 font-semibold">
-          {modo === "entrar" ? "Entrar" : "Criar conta"}
-        </button>
-        {msg && <p className="text-sm text-amber-300">{msg}</p>}
       </div>
     );
   }
@@ -413,4 +455,4 @@ export default function App() {
       </nav>
     </div>
   );
-    }
+         }
