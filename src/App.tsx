@@ -11,6 +11,7 @@ import Destaques from "./componentes/Destaques";
 import Pesquisa from "./componentes/Pesquisa";
 import Favoritas from "./componentes/Favoritas";
 import Historico from "./componentes/Historico";
+import NovidadesSeguidos from "./componentes/NovidadesSeguidos";
 
 type Track = {
   id: string;
@@ -265,6 +266,7 @@ export default function App() {
                     {msgUsuario && <p className="text-sm text-amber-300">{msgUsuario}</p>}
                   </div>
                 )}
+                <NovidadesSeguidos />
                 <Favoritas />
                 <Historico />
               </>
