@@ -66,6 +66,23 @@ function EmBreve({ titulo }: { titulo: string }) {
   );
 }
 
+function Politica() {
+  return (
+    <div className="space-y-3 rounded-2xl border border-amber-300/30 bg-white/5 p-4 text-sm">
+      <p className="font-semibold text-amber-300">Política para artistas</p>
+      <p className="text-purple-100/80">
+        Podes criar conta e perfil gratuitamente, e seguir outros artistas. Só a administração publica músicas e vídeos na plataforma.
+      </p>
+      <p className="text-purple-100/80">
+        O recebimento por Express ou IBAN só fica disponível quando o teu perfil chegar a <strong>5000 seguidores</strong>. Antes disso, o campo de pagamento não aparece.
+      </p>
+      <p className="text-xs text-purple-200/60">
+        Rascunho: os termos completos, incluindo valores e condições de pagamento, serão publicados depois de revistos por um advogado.
+      </p>
+    </div>
+  );
+}
+
 function countPlay(id: string) {
   supabase.rpc("increment_plays", { track_id: id });
 }
@@ -347,50 +364,53 @@ function PainelPerfil() {
 
   if (!utilizador) {
     return (
-      <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-        <div className="flex gap-2">
-          <button
-            onClick={() => setModo("entrar")}
-            className={`flex-1 rounded-lg p-2 font-semibold ${modo === "entrar" ? "bg-purple-600" : "bg-white/10"}`}
-          >
-            Entrar
-          </button>
-          <button
-            onClick={() => setModo("criar")}
-            className={`flex-1 rounded-lg p-2 font-semibold ${modo === "criar" ? "bg-purple-600" : "bg-white/10"}`}
-          >
-            Criar conta de artista
-          </button>
-        </div>
+      <div className="space-y-4">
+        <Politica />
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="flex gap-2">
+            <button
+              onClick={() => setModo("entrar")}
+              className={`flex-1 rounded-lg p-2 font-semibold ${modo === "entrar" ? "bg-purple-600" : "bg-white/10"}`}
+            >
+              Entrar
+            </button>
+            <button
+              onClick={() => setModo("criar")}
+              className={`flex-1 rounded-lg p-2 font-semibold ${modo === "criar" ? "bg-purple-600" : "bg-white/10"}`}
+            >
+              Criar conta de artista
+            </button>
+          </div>
 
-        {modo === "criar" && (
+          {modo === "criar" && (
+            <input
+              className="w-full rounded-lg bg-white/10 p-3"
+              placeholder="Nome artístico"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+            />
+          )}
           <input
             className="w-full rounded-lg bg-white/10 p-3"
-            placeholder="Nome artístico"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
+            placeholder="E-mail"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
-        )}
-        <input
-          className="w-full rounded-lg bg-white/10 p-3"
-          placeholder="E-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input
-          className="w-full rounded-lg bg-white/10 p-3"
-          type="password"
-          placeholder="Senha (mínimo 6 caracteres)"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-        />
-        <button
-          onClick={modo === "entrar" ? onEntrar : onCriar}
-          className="w-full rounded-lg bg-purple-600 p-3 font-semibold"
-        >
-          {modo === "entrar" ? "Entrar" : "Criar conta"}
-        </button>
-        {msg && <p className="text-sm text-amber-300">{msg}</p>}
+          <input
+            className="w-full rounded-lg bg-white/10 p-3"
+            type="password"
+            placeholder="Senha (mínimo 6 caracteres)"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+          <button
+            onClick={modo === "entrar" ? onEntrar : onCriar}
+            className="w-full rounded-lg bg-purple-600 p-3 font-semibold"
+          >
+            {modo === "entrar" ? "Entrar" : "Criar conta"}
+          </button>
+          {msg && <p className="text-sm text-amber-300">{msg}</p>}
+        </div>
       </div>
     );
   }
@@ -567,22 +587,4 @@ export default function App() {
             <h2 className="text-lg font-semibold text-amber-300">Serviços</h2>
             <Servicos />
           </>
-        )}
-
-        {page === "perfil" && <PainelPerfil />}
-      </main>
-
-      <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-white/10 bg-[#07050c] text-xs">
-        {pages.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => setPage(p.id)}
-            className={`flex-1 py-3 ${page === p.id ? "font-bold text-amber-300" : "text-purple-200/70"}`}
-          >
-            {p.label}
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-  }
+   
