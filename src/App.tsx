@@ -9,6 +9,7 @@ import {
   criarConta,
   meuPerfil,
   guardarPerfil,
+  enviarFotoPerfil,
 } from "./publicar";
 
 type Page = "inicio" | "musica" | "videos" | "shorts" | "artistas" | "servicos" | "perfil";
@@ -188,32 +189,64 @@ function Servicos() {
 function PerfilArtista() {
   const [nome, setNome] = useState("");
   const [bio, setBio] = useState("");
-  const [foto, setFoto] = useState("");
+  const [fotoAtual, setFotoAtual] = useState("");
+  const [novaFoto, setNovaFoto] = useState<File | null>(null);
   const [msg, setMsg] = useState("");
+  const [aGuardar, setAGuardar] = useState(false);
 
   useEffect(() => {
     meuPerfil().then((p) => {
       if (p) {
         setNome(p.name ?? "");
         setBio(p.bio ?? "");
-        setFoto(p.photo_url ?? "");
+        setFotoAtual(p.photo_url ?? "");
       }
     });
   }, []);
 
   async function onGuardar() {
     setMsg("");
+    setAGuardar(true);
     try {
+      let foto = fotoAtual;
+      if (novaFoto) {
+        setMsg("A enviar a foto...");
+        foto = await enviarFotoPerfil(novaFoto);
+      }
       await guardarPerfil({ nome, bio, foto });
+      setFotoAtual(foto);
+      setNovaFoto(null);
       setMsg("Perfil guardado!");
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Erro ao guardar.");
+    } finally {
+      setAGuardar(false);
     }
   }
 
   return (
     <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
       <p className="font-semibold">O meu perfil de artista</p>
+
+      <div className="flex items-center gap-4">
+        <div className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-purple-600 to-amber-400 font-bold">
+          {fotoAtual ? (
+            <img src={fotoAtual} alt="" className="h-full w-full object-cover" />
+          ) : (
+            (nome || "?").slice(0, 2).toUpperCase()
+          )}
+        </div>
+        <label className="flex-1 cursor-pointer rounded-lg bg-white/10 p-3 text-center text-sm">
+          {novaFoto ? novaFoto.name : "Escolher foto do telemóvel"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => setNovaFoto(e.target.files?.[0] ?? null)}
+          />
+        </label>
+      </div>
+
       <input
         className="w-full rounded-lg bg-white/10 p-3"
         placeholder="Nome artístico"
@@ -227,13 +260,11 @@ function PerfilArtista() {
         value={bio}
         onChange={(e) => setBio(e.target.value)}
       />
-      <input
-        className="w-full rounded-lg bg-white/10 p-3"
-        placeholder="Link da foto (opcional)"
-        value={foto}
-        onChange={(e) => setFoto(e.target.value)}
-      />
-      <button onClick={onGuardar} className="w-full rounded-lg bg-purple-600 p-3 font-semibold">
+      <button
+        onClick={onGuardar}
+        disabled={aGuardar}
+        className="w-full rounded-lg bg-purple-600 p-3 font-semibold disabled:opacity-50"
+      >
         Guardar perfil
       </button>
       {msg && <p className="text-sm text-amber-300">{msg}</p>}
@@ -554,4 +585,4 @@ export default function App() {
       </nav>
     </div>
   );
-        }
+  }
