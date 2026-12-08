@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { utilizadorAtual } from "./publicar";
+import { utilizadorAtual, sair } from "./publicar";
+import { definirUsername } from "./perfis";
 import Faixa, { Capa, Vazio, countPlay } from "./componentes/Faixa";
 import Politica from "./componentes/Politica";
 import Conta from "./componentes/Conta";
+import Definicoes from "./componentes/Definicoes";
+import Perfil from "./componentes/Perfil";
 
 type Track = {
   id: string;
@@ -23,7 +26,15 @@ type Artista = {
   bio: string | null;
 };
 
-type Page = "inicio" | "musica" | "videos" | "shorts" | "artistas" | "servicos" | "perfil" | "politica";
+type EuPerfil = {
+  nome: string;
+  usuario: string | null;
+  bio: string | null;
+  foto: string | null;
+  seguidores: number;
+};
+
+type Page = "inicio" | "musica" | "shorts" | "artistas" | "conta" | "config" | "politica";
 
 const WHATSAPP = "https://wa.me/244945933102";
 
@@ -39,6 +50,9 @@ export default function App() {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [artistas, setArtistas] = useState<Artista[]>([]);
   const [seguidos, setSeguidos] = useState<Set<string>>(new Set());
+  const [euPerfil, setEuPerfil] = useState<EuPerfil | null>(null);
+  const [novoUsuario, setNovoUsuario] = useState("");
+  const [msgUsuario, setMsgUsuario] = useState("");
   const [erro, setErro] = useState("");
 
   async function carregar() {
@@ -69,15 +83,27 @@ export default function App() {
     if (u) {
       const { data } = await supabase.from("follows").select("artist_id").eq("follower_id", u.id);
       setSeguidos(new Set((data ?? []).map((r) => r.artist_id)));
+      const eu = await supabase.from("artists").select("name,username,bio,photo_url").eq("id", u.id).maybeSingle();
+      const st = await supabase.from("artist_stats").select("followers").eq("id", u.id).maybeSingle();
+      if (eu.data) {
+        setEuPerfil({
+          nome: eu.data.name,
+          usuario: eu.data.username,
+          bio: eu.data.bio,
+          foto: eu.data.photo_url,
+          seguidores: st.data?.followers ?? 0,
+        });
+      }
     } else {
       setSeguidos(new Set());
+      setEuPerfil(null);
     }
   }
 
   async function seguir(id: string) {
     const u = await utilizadorAtual();
     if (!u) {
-      setPage("perfil");
+      setPage("conta");
       return;
     }
     if (seguidos.has(id)) {
@@ -85,6 +111,25 @@ export default function App() {
     } else {
       await supabase.from("follows").insert({ follower_id: u.id, artist_id: id });
     }
+    carregar();
+  }
+
+  async function guardarUsuario() {
+    setMsgUsuario("");
+    try {
+      const guardado = await definirUsername(novoUsuario);
+      setMsgUsuario("@" + guardado + " guardado!");
+      setNovoUsuario("");
+      carregar();
+    } catch (e) {
+      setMsgUsuario(e instanceof Error ? e.message : "Erro ao guardar.");
+    }
+  }
+
+  async function onSair() {
+    await sair();
+    setEuPerfil(null);
+    setPage("inicio");
     carregar();
   }
 
@@ -126,28 +171,19 @@ export default function App() {
             </section>
 
             <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold">Artistas</h2>
-                <button onClick={() => setPage("artistas")} className="text-sm text-amber-300">Ver todos</button>
-              </div>
-              {artistas.length === 0 && <Vazio texto="Artistas em breve." />}
-              <div className="flex gap-4 overflow-x-auto pb-2">
-                {artistas.slice(0, 10).map((a) => (
-                  <div key={a.id} className="flex w-20 flex-none flex-col items-center gap-2 text-center">
-                    {a.photo_url ? (
-                      <img src={a.photo_url} alt="" className="h-16 w-16 rounded-full object-cover" />
-                    ) : (
-                      <Capa texto={a.name} />
-                    )}
-                    <p className="w-full truncate text-xs font-semibold">{a.name}</p>
+              <h2 className="text-lg font-bold">Serviços</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {servicos.map((s) => (
+                  <div key={s.nome} className="rounded-2xl border border-white/10 bg-[#120b1d] p-4">
+                    <p className="text-sm font-bold">{s.nome}</p>
+                    <p className="mt-1 text-xs text-amber-300">{s.preco}</p>
                   </div>
                 ))}
               </div>
+              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="block rounded-xl bg-green-700 p-3 text-center text-sm font-bold">
+                Falar no WhatsApp
+              </a>
             </section>
-
-            <button onClick={() => setPage("politica")} className="w-full rounded-xl border border-amber-300/30 p-3 text-sm text-amber-300">
-              Política para artistas
-            </button>
           </>
         )}
 
@@ -156,14 +192,6 @@ export default function App() {
             <h2 className="text-xl font-black">Música</h2>
             {audios.length === 0 && <Vazio texto="Sem músicas ainda." />}
             {audios.map((t) => <Faixa key={t.id} track={t} />)}
-          </section>
-        )}
-
-        {page === "videos" && (
-          <section className="space-y-3">
-            <h2 className="text-xl font-black">Vídeos</h2>
-            {videos.length === 0 && <Vazio texto="Sem vídeos ainda." />}
-            {videos.map((t) => <Faixa key={t.id} track={t} />)}
           </section>
         )}
 
@@ -198,7 +226,6 @@ export default function App() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{a.name}</p>
                   <p className="text-xs text-purple-200/70">{a.followers} seguidores · {a.plays} plays</p>
-                  {a.bio && <p className="mt-1 text-sm text-purple-100/80">{a.bio}</p>}
                 </div>
                 <button onClick={() => seguir(a.id)} className={`rounded-xl px-4 py-2 text-sm font-bold ${seguidos.has(a.id) ? "bg-white/10" : "bg-purple-600"}`}>
                   {seguidos.has(a.id) ? "Seguindo" : "Seguir"}
@@ -208,40 +235,55 @@ export default function App() {
           </section>
         )}
 
-        {page === "servicos" && (
-          <section className="space-y-3">
-            <h2 className="text-xl font-black">Serviços</h2>
-            <p className="text-sm text-purple-200/70">Os valores podem mudar. Confirma sempre no WhatsApp.</p>
-            {servicos.map((s) => (
-              <div key={s.nome} className="rounded-2xl border border-white/10 bg-[#120b1d] p-4">
-                <p className="font-bold">{s.nome}</p>
-                <p className="mt-2 font-bold text-amber-300">{s.preco}</p>
-                <a
-                  href={`${WHATSAPP}?text=${encodeURIComponent("Olá, quero saber mais sobre: " + s.nome)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-block rounded-xl bg-green-700 px-4 py-2 text-sm font-bold"
-                >
-                  Falar no WhatsApp
-                </a>
-              </div>
-            ))}
-          </section>
+        {page === "conta" && (
+          <div className="space-y-4">
+            {euPerfil && (
+              <>
+                <Perfil
+                  nome={euPerfil.nome}
+                  usuario={euPerfil.usuario ?? "sem-nome"}
+                  bio={euPerfil.bio}
+                  foto={euPerfil.foto}
+                  seguidores={euPerfil.seguidores}
+                  seguindo={false}
+                  onSeguir={() => setPage("artistas")}
+                />
+                {!euPerfil.usuario && (
+                  <div className="space-y-2 rounded-2xl border border-white/10 bg-[#120b1d] p-4">
+                    <p className="font-bold">Escolhe o teu @nome</p>
+                    <p className="text-xs text-purple-200/60">De 3 a 20 letras minúsculas, números ou _. Não pode ser trocado depois.</p>
+                    <input
+                      className="w-full rounded-xl bg-white/10 p-3"
+                      placeholder="ex: gara_vibes"
+                      value={novoUsuario}
+                      onChange={(e) => setNovoUsuario(e.target.value)}
+                    />
+                    <button onClick={guardarUsuario} className="w-full rounded-xl bg-purple-600 p-3 font-bold">Guardar @nome</button>
+                    {msgUsuario && <p className="text-sm text-amber-300">{msgUsuario}</p>}
+                  </div>
+                )}
+              </>
+            )}
+            <Conta onPolitica={() => setPage("politica")} />
+            <button onClick={() => setPage("config")} className="w-full rounded-xl border border-white/10 p-3 text-sm font-bold">
+              Definições
+            </button>
+          </div>
         )}
 
-        {page === "perfil" && <Conta onPolitica={() => setPage("politica")} />}
+        {page === "config" && <Definicoes onSair={onSair} />}
 
-        {page === "politica" && <Politica onVoltar={() => setPage("inicio")} />}
+        {page === "politica" && <Politica onVoltar={() => setPage("conta")} />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-white/10 bg-[#0b0712]/95">
-        {(["inicio", "musica", "videos", "shorts", "perfil"] as Page[]).map((p) => (
+        {(["inicio", "musica", "shorts", "artistas", "conta"] as Page[]).map((p) => (
           <button
             key={p}
             onClick={() => setPage(p)}
             className={`flex-1 py-3 text-[11px] ${page === p ? "font-bold text-amber-300" : "text-purple-200/60"}`}
           >
-            {p === "inicio" ? "Início" : p === "musica" ? "Música" : p === "videos" ? "Vídeos" : p === "shorts" ? "Shorts" : "Conta"}
+            {p === "inicio" ? "Início" : p === "musica" ? "Música" : p === "shorts" ? "Shorts" : p === "artistas" ? "Artistas" : "Conta"}
           </button>
         ))}
       </nav>
