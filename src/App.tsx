@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
+import { entrar, sair, utilizadorAtual, ehAdmin, publicar } from "./publicar";
 
 type Page = "inicio" | "musica" | "videos" | "shorts" | "artistas" | "servicos" | "perfil";
 
@@ -63,13 +64,140 @@ function TrackCard({ track }: { track: Track }) {
   );
 }
 
+function PainelPerfil() {
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [utilizador, setUtilizador] = useState<string | null>(null);
+  const [admin, setAdmin] = useState(false);
+  const [titulo, setTitulo] = useState("");
+  const [tipo, setTipo] = useState<"audio" | "video">("video");
+  const [ficheiro, setFicheiro] = useState<File | null>(null);
+  const [msg, setMsg] = useState("");
+  const [aPublicar, setAPublicar] = useState(false);
+
+  useEffect(() => {
+    utilizadorAtual().then(async (u) => {
+      setUtilizador(u?.email ?? null);
+      setAdmin(u ? await ehAdmin() : false);
+    });
+  }, []);
+
+  async function onEntrar() {
+    setMsg("");
+    try {
+      await entrar(email.trim(), senha);
+      const u = await utilizadorAtual();
+      setUtilizador(u?.email ?? null);
+      setAdmin(await ehAdmin());
+      setMsg("Sessão iniciada.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Erro ao entrar.");
+    }
+  }
+
+  async function onSair() {
+    await sair();
+    setUtilizador(null);
+    setAdmin(false);
+    setMsg("Sessão terminada.");
+  }
+
+  async function onPublicar() {
+    if (!ficheiro) return setMsg("Escolhe um ficheiro.");
+    setAPublicar(true);
+    setMsg("A enviar...");
+    try {
+      await publicar({ titulo, tipo, ficheiro });
+      setMsg("Publicado!");
+      setTitulo("");
+      setFicheiro(null);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Erro ao publicar.");
+    } finally {
+      setAPublicar(false);
+    }
+  }
+
+  if (!utilizador) {
+    return (
+      <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+        <p className="font-semibold">Entrar</p>
+        <input
+          className="w-full rounded-lg bg-white/10 p-3"
+          placeholder="E-mail"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          className="w-full rounded-lg bg-white/10 p-3"
+          type="password"
+          placeholder="Senha"
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+        />
+        <button onClick={onEntrar} className="w-full rounded-lg bg-purple-600 p-3 font-semibold">
+          Entrar
+        </button>
+        {msg && <p className="text-sm text-amber-300">{msg}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
+        <p className="text-sm">{utilizador}</p>
+        <button onClick={onSair} className="rounded-lg bg-white/10 px-3 py-2 text-sm">
+          Sair
+        </button>
+      </div>
+
+      {admin ? (
+        <div className="space-y-3 rounded-2xl border border-amber-300/30 bg-white/5 p-4">
+          <p className="font-semibold text-amber-300">Publicar (só administrador)</p>
+          <input
+            className="w-full rounded-lg bg-white/10 p-3"
+            placeholder="Título"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+          />
+          <select
+            className="w-full rounded-lg bg-white/10 p-3"
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value as "audio" | "video")}
+          >
+            <option value="video">Vídeo curto (reel)</option>
+            <option value="audio">Música ou vídeo grande</option>
+          </select>
+          <input
+            type="file"
+            accept="audio/*,video/*"
+            onChange={(e) => setFicheiro(e.target.files?.[0] ?? null)}
+          />
+          <button
+            onClick={onPublicar}
+            disabled={aPublicar}
+            className="w-full rounded-lg bg-purple-600 p-3 font-semibold disabled:opacity-50"
+          >
+            Publicar
+          </button>
+        </div>
+      ) : (
+        <p className="text-sm text-purple-200/70">Esta conta não é administradora.</p>
+      )}
+
+      {msg && <p className="text-sm text-amber-300">{msg}</p>}
+    </div>
+  );
+}
+
 export default function App() {
   const [page, setPage] = useState<Page>("inicio");
   const [tracks, setTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
 
-  useEffect(() => {
+  function carregar() {
     supabase
       .from("tracks")
       .select("id,title,kind,media_url,plays,artists(name)")
@@ -80,6 +208,10 @@ export default function App() {
         else setTracks((data as unknown as Track[]) ?? []);
         setLoading(false);
       });
+  }
+
+  useEffect(() => {
+    carregar();
   }, []);
 
   const audios = tracks.filter((t) => t.kind === "audio");
@@ -130,7 +262,7 @@ export default function App() {
         {page === "shorts" && <EmBreve titulo="Shorts" />}
         {page === "artistas" && <EmBreve titulo="Artistas" />}
         {page === "servicos" && <EmBreve titulo="Serviços" />}
-        {page === "perfil" && <EmBreve titulo="Perfil" />}
+        {page === "perfil" && <PainelPerfil />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-white/10 bg-[#07050c] text-xs">
@@ -146,4 +278,4 @@ export default function App() {
       </nav>
     </div>
   );
-}
+      }
