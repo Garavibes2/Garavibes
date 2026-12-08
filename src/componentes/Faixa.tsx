@@ -1,4 +1,5 @@
- import { supabase } from "../supabase";
+import { useState } from "react";
+import { supabase } from "../supabase";
 import Partilhar from "./Partilhar";
 
 type Track = {
@@ -10,12 +11,12 @@ type Track = {
   artists: { name: string } | null;
 };
 
-export function Capa({ texto, grande = false }: { texto: string; grande?: boolean }) {
+export function Capa({ texto, grande = false, girar = false }: { texto: string; grande?: boolean; girar?: boolean }) {
   return (
     <div
-      className={`flex flex-none items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-amber-400 font-black text-white ${
+      className={`flex flex-none items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-amber-400 font-black text-white transition-transform ${
         grande ? "h-24 w-24 text-3xl" : "h-14 w-14 text-xl"
-      }`}
+      } ${girar ? "animate-spin [animation-duration:6s]" : ""}`}
     >
       {(texto || "?").charAt(0).toUpperCase()}
     </div>
@@ -35,11 +36,18 @@ export function countPlay(id: string) {
 }
 
 export default function Faixa({ track }: { track: Track }) {
+  const [a_tocar, setATocar] = useState(false);
   const artista = track.artists?.name ?? "Artista";
+
+  function ao_tocar() {
+    setATocar(true);
+    countPlay(track.id);
+  }
+
   return (
     <div className="space-y-3 rounded-2xl border border-white/10 bg-[#120b1d] p-4">
       <div className="flex items-center gap-3">
-        <Capa texto={track.title} />
+        <Capa texto={track.title} girar={a_tocar && track.kind === "audio"} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{track.title}</p>
           <p className="text-sm text-purple-200/70">
@@ -48,11 +56,27 @@ export default function Faixa({ track }: { track: Track }) {
         </div>
       </div>
       {track.kind === "video" ? (
-        <video className="w-full rounded-xl bg-black" src={track.media_url} controls preload="none" onPlay={() => countPlay(track.id)} />
+        <video
+          className="w-full rounded-xl bg-black"
+          src={track.media_url}
+          controls
+          preload="none"
+          onPlay={ao_tocar}
+          onPause={() => setATocar(false)}
+          onEnded={() => setATocar(false)}
+        />
       ) : (
-        <audio className="w-full" src={track.media_url} controls preload="none" onPlay={() => countPlay(track.id)} />
+        <audio
+          className="w-full"
+          src={track.media_url}
+          controls
+          preload="none"
+          onPlay={ao_tocar}
+          onPause={() => setATocar(false)}
+          onEnded={() => setATocar(false)}
+        />
       )}
       <Partilhar titulo={track.title} artista={artista} />
     </div>
   );
-}
+        }
