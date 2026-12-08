@@ -22,6 +22,12 @@ type Artista = {
   bio: string | null;
 };
 
+type Servico = {
+  nome: string;
+  descricao: string;
+  preco: string;
+};
+
 const pages: { id: Page; label: string }[] = [
   { id: "inicio", label: "Início" },
   { id: "musica", label: "Música" },
@@ -31,6 +37,15 @@ const pages: { id: Page; label: string }[] = [
   { id: "servicos", label: "Serviços" },
   { id: "perfil", label: "Perfil" },
 ];
+
+const servicos: Servico[] = [
+  { nome: "Divulgação de música", descricao: "Publicação e promoção da tua música na plataforma.", preco: "A partir de 3.000,00 Kz" },
+  { nome: "Videoclipe e reel", descricao: "Divulgação de vídeos curtos e videoclipes.", preco: "A partir de 3.000,00 Kz" },
+  { nome: "Destaque de novo talento", descricao: "Apresentação do artista na página inicial, por tempo limitado.", preco: "Consultar valor" },
+  { nome: "Campanha promocional", descricao: "Pacote personalizado para lançamentos e eventos.", preco: "Consultar valor" },
+];
+
+const WHATSAPP = "https://wa.me/244945933102";
 
 function EmBreve({ titulo }: { titulo: string }) {
   return (
@@ -130,6 +145,31 @@ function Artistas({ artistas, seguidos, onSeguir }: {
           >
             {seguidos.has(a.id) ? "Seguindo" : "Seguir"}
           </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Servicos() {
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-purple-200/70">
+        Pacotes para divulgar a tua música e o teu talento. Os valores podem mudar, por isso confirma sempre no WhatsApp.
+      </p>
+      {servicos.map((s) => (
+        <div key={s.nome} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <p className="font-semibold">{s.nome}</p>
+          <p className="mt-1 text-sm text-purple-100/80">{s.descricao}</p>
+          <p className="mt-2 font-semibold text-amber-300">{s.preco}</p>
+          <a
+            href={`${WHATSAPP}?text=${encodeURIComponent("Olá, quero saber mais sobre: " + s.nome)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white"
+          >
+            Falar no WhatsApp
+          </a>
         </div>
       ))}
     </div>
@@ -352,7 +392,8 @@ export default function App() {
             <h2 className="text-lg font-semibold text-amber-300">Novidades</h2>
             {tracks.length === 0 && !loading && <EmBreve titulo="Sem publicações ainda" />}
             {tracks.slice(0, 10).map((t) => <TrackCard key={t.id} track={t} />)}
-            <EmBreve titulo="Serviços de promoção" />
+            <h2 className="text-lg font-semibold text-amber-300">Serviços de promoção</h2>
+            <Servicos />
           </>
         )}
 
@@ -373,13 +414,21 @@ export default function App() {
         )}
 
         {page === "shorts" && <Shorts videos={videos} />}
+
         {page === "artistas" && (
           <>
             <h2 className="text-lg font-semibold text-amber-300">Artistas</h2>
             <Artistas artistas={artistas} seguidos={seguidos} onSeguir={onSeguir} />
           </>
         )}
-        {page === "servicos" && <EmBreve titulo="Serviços" />}
+
+        {page === "servicos" && (
+          <>
+            <h2 className="text-lg font-semibold text-amber-300">Serviços</h2>
+            <Servicos />
+          </>
+        )}
+
         {page === "perfil" && <PainelPerfil />}
       </main>
 
@@ -396,4 +445,4 @@ export default function App() {
       </nav>
     </div>
   );
-  }
+            }
