@@ -4,6 +4,7 @@ import { utilizadorAtual } from "../publicar";
 import Partilhar from "./Partilhar";
 import Gostei from "./Gostei";
 import Denunciar from "./Denunciar";
+import AdicionarPlaylist from "./AdicionarPlaylist";
 
 type Track = {
   id: string;
@@ -89,8 +90,9 @@ export default function Faixa({ track }: { track: Track }) {
       <div className="flex flex-wrap items-center gap-2">
         <Gostei trackId={track.id} />
         <Partilhar titulo={track.title} artista={artista} />
+        <AdicionarPlaylist trackId={track.id} />
       </div>
       <Denunciar trackId={track.id} />
     </div>
   );
-  }
+}
