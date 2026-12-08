@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { utilizadorAtual, sair } from "./publicar";
+import { utilizadorAtual, sair, ehAdmin } from "./publicar";
 import { definirUsername } from "./perfis";
 import Faixa, { Capa, Vazio, countPlay } from "./componentes/Faixa";
 import Politica from "./componentes/Politica";
@@ -13,6 +13,7 @@ import Favoritas from "./componentes/Favoritas";
 import Historico from "./componentes/Historico";
 import NovidadesSeguidos from "./componentes/NovidadesSeguidos";
 import Recuperar from "./componentes/Recuperar";
+import PainelAdmin from "./componentes/PainelAdmin";
 
 type Track = {
   id: string;
@@ -57,6 +58,7 @@ export default function App() {
   const [artistas, setArtistas] = useState<Artista[]>([]);
   const [seguidos, setSeguidos] = useState<Set<string>>(new Set());
   const [euPerfil, setEuPerfil] = useState<EuPerfil | null>(null);
+  const [admin, setAdmin] = useState(false);
   const [novoUsuario, setNovoUsuario] = useState("");
   const [msgUsuario, setMsgUsuario] = useState("");
   const [recuperar, setRecuperar] = useState(false);
@@ -88,6 +90,7 @@ export default function App() {
 
     const u = await utilizadorAtual();
     if (u) {
+      setAdmin(await ehAdmin());
       const { data } = await supabase.from("follows").select("artist_id").eq("follower_id", u.id);
       setSeguidos(new Set((data ?? []).map((r) => r.artist_id)));
       const eu = await supabase.from("artists").select("name,username,bio,photo_url").eq("id", u.id).maybeSingle();
@@ -102,6 +105,7 @@ export default function App() {
         });
       }
     } else {
+      setAdmin(false);
       setSeguidos(new Set());
       setEuPerfil(null);
     }
@@ -136,6 +140,7 @@ export default function App() {
   async function onSair() {
     await sair();
     setEuPerfil(null);
+    setAdmin(false);
     setPage("inicio");
     carregar();
   }
@@ -271,6 +276,7 @@ export default function App() {
                 <NovidadesSeguidos />
                 <Favoritas />
                 <Historico />
+                {admin && <PainelAdmin />}
               </>
             )}
             {recuperar ? (
@@ -307,4 +313,4 @@ export default function App() {
       </nav>
     </div>
   );
-  }
+          }
