@@ -7,6 +7,7 @@ import Politica from "./componentes/Politica";
 import Conta from "./componentes/Conta";
 import Definicoes from "./componentes/Definicoes";
 import Perfil from "./componentes/Perfil";
+import Destaques from "./componentes/Destaques";
 
 type Track = {
   id: string;
@@ -161,6 +162,8 @@ export default function App() {
               </button>
             </section>
 
+            <Destaques tracks={tracks} />
+
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold">Novidades</h2>
@@ -252,12 +255,7 @@ export default function App() {
                   <div className="space-y-2 rounded-2xl border border-white/10 bg-[#120b1d] p-4">
                     <p className="font-bold">Escolhe o teu @nome</p>
                     <p className="text-xs text-purple-200/60">De 3 a 20 letras minúsculas, números ou _. Não pode ser trocado depois.</p>
-                    <input
-                      className="w-full rounded-xl bg-white/10 p-3"
-                      placeholder="ex: gara_vibes"
-                      value={novoUsuario}
-                      onChange={(e) => setNovoUsuario(e.target.value)}
-                    />
+                    <input className="w-full rounded-xl bg-white/10 p-3" placeholder="ex: gara_vibes" value={novoUsuario} onChange={(e) => setNovoUsuario(e.target.value)} />
                     <button onClick={guardarUsuario} className="w-full rounded-xl bg-purple-600 p-3 font-bold">Guardar @nome</button>
                     {msgUsuario && <p className="text-sm text-amber-300">{msgUsuario}</p>}
                   </div>
