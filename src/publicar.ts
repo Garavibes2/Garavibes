@@ -46,6 +46,26 @@ export async function meuPerfil() {
   return data;
 }
 
+export async function enviarFotoPerfil(ficheiro: File): Promise<string> {
+  const user = await utilizadorAtual();
+  if (!user) throw new Error("Entra primeiro.");
+  if (!ficheiro.type.startsWith("image/")) throw new Error("Escolhe uma imagem (JPG, PNG ou WEBP).");
+  if (ficheiro.size > 5242880) throw new Error("A foto tem de ter até 5 MB.");
+
+  const seguro = ficheiro.name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9.]/g, "_");
+  const caminho = `${user.id}/perfil-${Date.now()}-${seguro}`;
+
+  const envio = await supabase.storage
+    .from("media")
+    .upload(caminho, ficheiro, { contentType: ficheiro.type });
+  if (envio.error) throw new Error("Erro ao enviar a foto: " + envio.error.message);
+
+  return supabase.storage.from("media").getPublicUrl(caminho).data.publicUrl;
+}
+
 export async function guardarPerfil(opcoes: { nome: string; bio: string; foto: string }) {
   const user = await utilizadorAtual();
   if (!user) throw new Error("Entra primeiro.");
@@ -99,4 +119,4 @@ export async function publicar(opcoes: {
     await supabase.storage.from("media").remove([caminho]);
     throw new Error("Erro ao gravar: " + gravacao.error.message);
   }
-                             }
+    }
