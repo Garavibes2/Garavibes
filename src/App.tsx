@@ -1,4 +1,4 @@
- import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import {
   entrar,
@@ -127,7 +127,7 @@ function Politica() {
       </p>
 
       <p className="text-xs text-purple-200/60">
-        Rascunho: estes termos serão revistos por um advogado e um contabilista em Angola antes de entrarem em vigor.
+        Em revisão jurídica. Os termos finais serão publicados aqui antes de qualquer pagamento.
       </p>
     </div>
   );
@@ -464,4 +464,4 @@ export default function App() {
       </nav>
     </div>
   );
-      }
+       }
