@@ -16,9 +16,16 @@ type Denuncia = {
   tracks: { title: string } | null;
 };
 
+type ArtistaAdmin = {
+  id: string;
+  name: string;
+  verificado: boolean;
+};
+
 export default function PainelAdmin() {
   const [itens, setItens] = useState<Item[]>([]);
   const [denuncias, setDenuncias] = useState<Denuncia[]>([]);
+  const [artistas, setArtistas] = useState<ArtistaAdmin[]>([]);
   const [msg, setMsg] = useState("");
 
   async function carregar() {
@@ -36,6 +43,9 @@ export default function PainelAdmin() {
       .order("created_at", { ascending: false })
       .limit(100);
     if (!d.error) setDenuncias((d.data as unknown as Denuncia[]) ?? []);
+
+    const a = await supabase.from("artists").select("id,name,verificado").order("name");
+    if (!a.error) setArtistas((a.data as ArtistaAdmin[]) ?? []);
   }
 
   useEffect(() => {
@@ -58,6 +68,16 @@ export default function PainelAdmin() {
     const { error } = await supabase.from("track_reports").delete().eq("id", id);
     if (error) setMsg("Erro ao arquivar: " + error.message);
     else carregar();
+  }
+
+  async function alternarSelo(a: ArtistaAdmin) {
+    setMsg("");
+    const { error } = await supabase.from("artists").update({ verificado: !a.verificado }).eq("id", a.id);
+    if (error) setMsg("Erro no selo: " + error.message);
+    else {
+      setMsg(a.verificado ? "Selo retirado." : "Selo dado a " + a.name + ".");
+      carregar();
+    }
   }
 
   return (
@@ -87,6 +107,21 @@ export default function PainelAdmin() {
       </div>
 
       <div className="space-y-2">
+        <p className="text-sm font-bold">Artistas ({artistas.length})</p>
+        {artistas.map((a) => (
+          <div key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 p-3">
+            <p className="truncate text-sm font-bold">{a.name}</p>
+            <button
+              onClick={() => alternarSelo(a)}
+              className={`flex-none rounded-lg px-3 py-2 text-xs font-bold ${a.verificado ? "bg-amber-300 text-black" : "bg-white/10"}`}
+            >
+              {a.verificado ? "Verificado ✓" : "Dar selo"}
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-2">
         <p className="text-sm font-bold">Todas as publicações ({itens.length})</p>
         {itens.map((i) => (
           <div key={i.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 p-3">
@@ -106,4 +141,4 @@ export default function PainelAdmin() {
       {msg && <p className="text-sm text-amber-300">{msg}</p>}
     </div>
   );
-              }
+  }
