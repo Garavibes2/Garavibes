@@ -31,6 +31,7 @@ type Artista = {
   plays: number;
   photo_url: string | null;
   bio: string | null;
+  verificado: boolean;
 };
 
 type EuPerfil = {
@@ -39,6 +40,7 @@ type EuPerfil = {
   bio: string | null;
   foto: string | null;
   seguidores: number;
+  verificado: boolean;
 };
 
 type Page = "inicio" | "musica" | "shorts" | "artistas" | "conta" | "config" | "politica";
@@ -75,7 +77,7 @@ export default function App() {
 
     const [stats, perfis] = await Promise.all([
       supabase.from("artist_stats").select("id,name,followers,plays").order("followers", { ascending: false }),
-      supabase.from("artists").select("id,photo_url,bio"),
+      supabase.from("artists").select("id,photo_url,bio,verificado"),
     ]);
     if (!stats.error) {
       const extra = new Map((perfis.data ?? []).map((p) => [p.id, p]));
@@ -84,6 +86,7 @@ export default function App() {
           ...s,
           photo_url: extra.get(s.id)?.photo_url ?? null,
           bio: extra.get(s.id)?.bio ?? null,
+          verificado: extra.get(s.id)?.verificado ?? false,
         })) as Artista[]
       );
     }
@@ -93,7 +96,7 @@ export default function App() {
       setAdmin(await ehAdmin());
       const { data } = await supabase.from("follows").select("artist_id").eq("follower_id", u.id);
       setSeguidos(new Set((data ?? []).map((r) => r.artist_id)));
-      const eu = await supabase.from("artists").select("name,username,bio,photo_url").eq("id", u.id).maybeSingle();
+      const eu = await supabase.from("artists").select("name,username,bio,photo_url,verificado").eq("id", u.id).maybeSingle();
       const st = await supabase.from("artist_stats").select("followers").eq("id", u.id).maybeSingle();
       if (eu.data) {
         setEuPerfil({
@@ -102,6 +105,7 @@ export default function App() {
           bio: eu.data.bio,
           foto: eu.data.photo_url,
           seguidores: st.data?.followers ?? 0,
+          verificado: eu.data.verificado ?? false,
         });
       }
     } else {
@@ -240,7 +244,10 @@ export default function App() {
                   <Capa texto={a.name} />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{a.name}</p>
+                  <p className="flex items-center gap-2 truncate font-bold">
+                    {a.name}
+                    {a.verificado && <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-black">✓ Verificado</span>}
+                  </p>
                   <p className="text-xs text-purple-200/70">{a.followers} seguidores · {a.plays} plays</p>
                 </div>
                 <button onClick={() => seguir(a.id)} className={`rounded-xl px-4 py-2 text-sm font-bold ${seguidos.has(a.id) ? "bg-white/10" : "bg-purple-600"}`}>
@@ -261,6 +268,7 @@ export default function App() {
                   bio={euPerfil.bio}
                   foto={euPerfil.foto}
                   seguidores={euPerfil.seguidores}
+                  verificado={euPerfil.verificado}
                   seguindo={false}
                   onSeguir={() => setPage("artistas")}
                 />
@@ -313,4 +321,4 @@ export default function App() {
       </nav>
     </div>
   );
-          }
+    }
