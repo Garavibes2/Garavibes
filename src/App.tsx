@@ -12,6 +12,7 @@ import Pesquisa from "./componentes/Pesquisa";
 import Favoritas from "./componentes/Favoritas";
 import Historico from "./componentes/Historico";
 import NovidadesSeguidos from "./componentes/NovidadesSeguidos";
+import Recuperar from "./componentes/Recuperar";
 
 type Track = {
   id: string;
@@ -58,6 +59,7 @@ export default function App() {
   const [euPerfil, setEuPerfil] = useState<EuPerfil | null>(null);
   const [novoUsuario, setNovoUsuario] = useState("");
   const [msgUsuario, setMsgUsuario] = useState("");
+  const [recuperar, setRecuperar] = useState(false);
   const [erro, setErro] = useState("");
 
   async function carregar() {
@@ -271,7 +273,16 @@ export default function App() {
                 <Historico />
               </>
             )}
-            <Conta onPolitica={() => setPage("politica")} />
+            {recuperar ? (
+              <Recuperar onVoltar={() => setRecuperar(false)} />
+            ) : (
+              <>
+                <Conta onPolitica={() => setPage("politica")} />
+                <button onClick={() => setRecuperar(true)} className="w-full rounded-xl border border-white/10 p-3 text-sm text-purple-200/80">
+                  Esqueci a senha
+                </button>
+              </>
+            )}
             <button onClick={() => setPage("config")} className="w-full rounded-xl border border-white/10 p-3 text-sm font-bold">
               Definições
             </button>
