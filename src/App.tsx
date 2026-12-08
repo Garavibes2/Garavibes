@@ -13,6 +13,15 @@ type Track = {
   artists: { name: string } | null;
 };
 
+type Artista = {
+  id: string;
+  name: string;
+  followers: number;
+  plays: number;
+  photo_url: string | null;
+  bio: string | null;
+};
+
 const pages: { id: Page; label: string }[] = [
   { id: "inicio", label: "Início" },
   { id: "musica", label: "Música" },
@@ -69,7 +78,7 @@ function Shorts({ videos }: { videos: Track[] }) {
   return (
     <div className="-mx-4 h-[calc(100vh-130px)] snap-y snap-mandatory overflow-y-scroll bg-black">
       {videos.map((v) => (
-        <div key={v.id} className="flex h-full snap-start items-center justify-center">
+        <div key={v.id} className="relative flex h-full snap-start items-center justify-center">
           <video
             className="h-full w-full object-contain"
             src={v.media_url}
@@ -83,6 +92,44 @@ function Shorts({ videos }: { videos: Track[] }) {
             <p className="font-semibold">{v.title}</p>
             <p className="text-sm text-white/80">{v.artists?.name ?? "Artista"}</p>
           </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Artistas({ artistas, seguidos, onSeguir }: {
+  artistas: Artista[];
+  seguidos: Set<string>;
+  onSeguir: (id: string) => void;
+}) {
+  if (artistas.length === 0) return <EmBreve titulo="Artistas em breve" />;
+  return (
+    <div className="space-y-3">
+      {artistas.map((a) => (
+        <div key={a.id} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-purple-600 to-amber-400 font-bold">
+            {a.photo_url ? (
+              <img src={a.photo_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              a.name.slice(0, 2).toUpperCase()
+            )}
+          </div>
+          <div className="flex-1">
+            <p className="font-semibold">{a.name}</p>
+            <p className="text-sm text-purple-200/70">
+              {a.followers} seguidores · {a.plays} plays
+            </p>
+            {a.bio && <p className="mt-1 text-sm text-purple-100/80">{a.bio}</p>}
+          </div>
+          <button
+            onClick={() => onSeguir(a.id)}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+              seguidos.has(a.id) ? "bg-white/10 text-white" : "bg-purple-600 text-white"
+            }`}
+          >
+            {seguidos.has(a.id) ? "Seguindo" : "Seguir"}
+          </button>
         </div>
       ))}
     </div>
@@ -219,8 +266,11 @@ function PainelPerfil() {
 export default function App() {
   const [page, setPage] = useState<Page>("inicio");
   const [tracks, setTracks] = useState<Track[]>([]);
+  const [artistas, setArtistas] = useState<Artista[]>([]);
+  const [seguidos, setSeguidos] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState("");
 
   function carregar() {
     supabase
@@ -235,8 +285,45 @@ export default function App() {
       });
   }
 
+  async function carregarArtistas() {
+    const [stats, perfis] = await Promise.all([
+      supabase.from("artist_stats").select("id,name,followers,plays").order("followers", { ascending: false }),
+      supabase.from("artists").select("id,photo_url,bio"),
+    ]);
+    if (stats.error) return setErro(stats.error.message);
+    const extra = new Map((perfis.data ?? []).map((p) => [p.id, p]));
+    setArtistas(
+      (stats.data ?? []).map((s) => ({
+        ...s,
+        photo_url: extra.get(s.id)?.photo_url ?? null,
+        bio: extra.get(s.id)?.bio ?? null,
+      })) as Artista[]
+    );
+    const u = await utilizadorAtual();
+    if (u) {
+      const { data } = await supabase.from("follows").select("artist_id").eq("follower_id", u.id);
+      setSeguidos(new Set((data ?? []).map((r) => r.artist_id)));
+    } else {
+      setSeguidos(new Set());
+    }
+  }
+
+  async function onSeguir(artistaId: string) {
+    setAviso("");
+    const u = await utilizadorAtual();
+    if (!u) return setAviso("Entra na secção Perfil para seguir artistas.");
+    if (seguidos.has(artistaId)) {
+      await supabase.from("follows").delete().eq("follower_id", u.id).eq("artist_id", artistaId);
+    } else {
+      const { error } = await supabase.from("follows").insert({ follower_id: u.id, artist_id: artistaId });
+      if (error) return setAviso(error.message);
+    }
+    carregarArtistas();
+  }
+
   useEffect(() => {
     carregar();
+    carregarArtistas();
   }, []);
 
   const audios = tracks.filter((t) => t.kind === "audio");
@@ -252,6 +339,7 @@ export default function App() {
 
       <main className="mx-auto max-w-3xl space-y-6 p-4">
         {erro && <p className="text-sm text-red-400">Erro ao carregar: {erro}</p>}
+        {aviso && <p className="text-sm text-amber-300">{aviso}</p>}
         {loading && <p className="text-sm text-purple-200/70">A carregar...</p>}
 
         {page === "inicio" && (
@@ -285,7 +373,12 @@ export default function App() {
         )}
 
         {page === "shorts" && <Shorts videos={videos} />}
-        {page === "artistas" && <EmBreve titulo="Artistas" />}
+        {page === "artistas" && (
+          <>
+            <h2 className="text-lg font-semibold text-amber-300">Artistas</h2>
+            <Artistas artistas={artistas} seguidos={seguidos} onSeguir={onSeguir} />
+          </>
+        )}
         {page === "servicos" && <EmBreve titulo="Serviços" />}
         {page === "perfil" && <PainelPerfil />}
       </main>
@@ -303,4 +396,4 @@ export default function App() {
       </nav>
     </div>
   );
-      }
+  }
