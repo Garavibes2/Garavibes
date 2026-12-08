@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --gv-black: #07050c;
+  --gv-purple: #7c3aed;
+  --gv-purple-soft: #a78bfa;
+  --gv-gold: #d4a017;
+}
+
+body {
+  background: var(--gv-black);
+  color: #f5f3ff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
