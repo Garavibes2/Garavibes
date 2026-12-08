@@ -32,22 +32,35 @@ type Artista = {
 
 type Page = "inicio" | "musica" | "videos" | "shorts" | "artistas" | "servicos" | "perfil" | "politica";
 
-const navegacao: { id: Page; label: string; icone: string }[] = [
-  { id: "inicio", label: "Início", icone: "🏠" },
-  { id: "musica", label: "Música", icone: "🎵" },
-  { id: "videos", label: "Vídeos", icone: "🎬" },
-  { id: "shorts", label: "Shorts", icone: "▶️" },
-  { id: "perfil", label: "Conta", icone: "👤" },
-];
+const WHATSAPP = "https://wa.me/244945933102";
 
 const servicos = [
-  { nome: "Divulgação de música", descricao: "Promoção da tua música na plataforma.", preco: "A partir de 3.000,00 Kz" },
-  { nome: "Videoclipe e reel", descricao: "Divulgação de vídeos curtos e videoclipes.", preco: "A partir de 3.000,00 Kz" },
-  { nome: "Destaque de novo talento", descricao: "Apresentação na página inicial, por tempo limitado.", preco: "Consultar valor" },
-  { nome: "Campanha promocional", descricao: "Pacote personalizado para lançamentos e eventos.", preco: "Consultar valor" },
+  { nome: "Divulgação de música", preco: "A partir de 3.000,00 Kz" },
+  { nome: "Videoclipe e reel", preco: "A partir de 3.000,00 Kz" },
+  { nome: "Destaque de novo talento", preco: "Consultar valor" },
+  { nome: "Campanha promocional", preco: "Consultar valor" },
 ];
 
-const WHATSAPP = "https://wa.me/244945933102";
+const POLITICA = [
+  { t: "1. Criar conta e perfil", x: "Criar conta de artista e perfil é gratuito. Podes seguir outros artistas e ser seguido por fãs." },
+  { t: "2. Quem publica", x: "Só a administração da Gara Vibes publica músicas e vídeos. Os artistas gerem o próprio perfil." },
+  { t: "3. Os teus direitos", x: "Continuas a ser o dono das tuas músicas e dos teus vídeos. Ao enviar material, autorizas apenas que ele seja exibido no site, sem transferir os teus direitos." },
+  { t: "4. Seguidores e contagens", x: "Os seguidores e as visualizações são contados pela plataforma. Contas falsas ou manipulação podem ser removidas, e a contagem ajustada." },
+  { t: "5. Quando há pagamento", x: "Só recebe quem chegar a 5000 seguidores. Antes disso, o campo de recebimento por Express ou IBAN não aparece. A regra incide apenas sobre as visualizações que geram receita: a plataforma fica com 30% e o artista recebe 70%. Os pagamentos só acontecem quando o valor acumulado chegar ao mínimo de 15.000 Kz. Valor provisório, sujeito a revisão. A plataforma não garante rendimentos." },
+  { t: "6. Conteúdo", x: "Não envies conteúdo sem autorização dos direitos, nem conteúdo ilegal ou ofensivo. A administração pode remover conteúdo que viole estas regras." },
+];
+
+function Capa({ texto, grande = false }: { texto: string; grande?: boolean }) {
+  return (
+    <div
+      className={`flex flex-none items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-amber-400 font-black text-white ${
+        grande ? "h-24 w-24 text-3xl" : "h-14 w-14 text-xl"
+      }`}
+    >
+      {(texto || "?").charAt(0).toUpperCase()}
+    </div>
+  );
+}
 
 function Vazio({ texto }: { texto: string }) {
   return (
@@ -57,23 +70,11 @@ function Vazio({ texto }: { texto: string }) {
   );
 }
 
-function Capa({ texto, grande = false }: { texto: string; grande?: boolean }) {
-  return (
-    <div
-      className={`flex flex-none items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 via-purple-800 to-amber-400 font-black text-white ${
-        grande ? "h-24 w-24 text-3xl" : "h-14 w-14 text-xl"
-      }`}
-    >
-      {(texto || "?").slice(0, 1).toUpperCase()}
-    </div>
-  );
-}
-
 function countPlay(id: string) {
   supabase.rpc("increment_plays", { track_id: id });
 }
 
-function CartaoFaixa({ track }: { track: Track }) {
+function Faixa({ track }: { track: Track }) {
   return (
     <div className="space-y-3 rounded-2xl border border-white/10 bg-[#120b1d] p-4">
       <div className="flex items-center gap-3">
@@ -86,13 +87,7 @@ function CartaoFaixa({ track }: { track: Track }) {
         </div>
       </div>
       {track.kind === "video" ? (
-        <video
-          className="w-full rounded-xl bg-black"
-          src={track.media_url}
-          controls
-          preload="none"
-          onPlay={() => countPlay(track.id)}
-        />
+        <video className="w-full rounded-xl bg-black" src={track.media_url} controls preload="none" onPlay={() => countPlay(track.id)} />
       ) : (
         <audio className="w-full" src={track.media_url} controls preload="none" onPlay={() => countPlay(track.id)} />
       )}
@@ -101,47 +96,17 @@ function CartaoFaixa({ track }: { track: Track }) {
 }
 
 function PoliticaCompleta({ onVoltar }: { onVoltar: () => void }) {
-  const secoes = [
-    {
-      titulo: "1. Criar conta e perfil",
-      texto: "Criar conta de artista e perfil é gratuito. Podes seguir outros artistas e ser seguido por fãs.",
-    },
-    {
-      titulo: "2. Quem publica",
-      texto: "Só a administração da Gara Vibes publica músicas e vídeos na plataforma. Os artistas gerem o próprio perfil.",
-    },
-    {
-      titulo: "3. Os teus direitos",
-      texto: "Continuas a ser o dono das tuas músicas e dos teus vídeos. Ao enviar material para a plataforma, autorizas apenas que ele seja exibido no site, sem transferir os teus direitos.",
-    },
-    {
-      titulo: "4. Seguidores e contagens",
-      texto: "Os seguidores e as visualizações são contados pela plataforma. Contas falsas ou manipulação podem ser removidas, e a contagem ajustada.",
-    },
-    {
-      titulo: "5. Quando há pagamento",
-      texto: "Só recebe quem chegar a 5000 seguidores. Antes disso, o campo de recebimento por Express ou IBAN não aparece. A regra incide apenas sobre as visualizações que geram receita: a plataforma fica com 30% e o artista recebe 70%. Os pagamentos só acontecem quando o valor acumulado chegar ao mínimo de 15.000 Kz. Valor provisório, sujeito a revisão. A plataforma não garante rendimentos.",
-    },
-    {
-      titulo: "6. Conteúdo",
-      texto: "Não envies conteúdo sem autorização dos direitos, nem conteúdo ilegal ou ofensivo. A administração pode remover conteúdo que viole estas regras.",
-    },
-  ];
-
   return (
     <div className="space-y-4">
       <button onClick={onVoltar} className="text-sm text-purple-200/70">← Voltar</button>
-      <div className="rounded-3xl bg-gradient-to-br from-purple-700 to-purple-950 p-6">
-        <p className="text-xs uppercase tracking-widest text-amber-300">Para artistas</p>
-        <h2 className="mt-2 text-2xl font-black">Política da Gara Vibes</h2>
-      </div>
-      {secoes.map((s) => (
-        <div key={s.titulo} className="rounded-2xl border border-white/10 bg-[#120b1d] p-4">
-          <p className="font-bold text-amber-300">{s.titulo}</p>
-          <p className="mt-2 text-sm leading-relaxed text-purple-100/80">{s.texto}</p>
+      <h2 className="text-2xl font-black">Política da Gara Vibes</h2>
+      {POLITICA.map((s) => (
+        <div key={s.t} className="rounded-2xl border border-white/10 bg-[#120b1d] p-4">
+          <p className="font-bold text-amber-300">{s.t}</p>
+          <p className="mt-2 text-sm leading-relaxed text-purple-100/80">{s.x}</p>
         </div>
       ))}
-      <p className="rounded-xl border border-amber-300/20 p-4 text-center text-xs text-purple-200/70">
+      <p className="text-center text-xs text-purple-200/60">
         Em revisão jurídica. Os termos finais serão publicados aqui antes de qualquer pagamento.
       </p>
     </div>
@@ -198,7 +163,7 @@ function PerfilArtista() {
       </div>
       <input className="w-full rounded-xl bg-white/10 p-3" placeholder="Nome artístico" value={nome} onChange={(e) => setNome(e.target.value)} />
       <textarea className="w-full rounded-xl bg-white/10 p-3" placeholder="Bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
-      <button onClick={guardar} className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 p-3 font-bold">Guardar perfil</button>
+      <button onClick={guardar} className="w-full rounded-xl bg-purple-600 p-3 font-bold">Guardar perfil</button>
       {msg && <p className="text-sm text-amber-300">{msg}</p>}
     </div>
   );
@@ -232,7 +197,7 @@ function Publicar() {
         <option value="audio">Música ou vídeo grande</option>
       </select>
       <input type="file" accept="audio/*,video/*" onChange={(e) => setFicheiro(e.target.files?.[0] ?? null)} />
-      <button onClick={enviar} className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 p-3 font-bold">Publicar</button>
+      <button onClick={enviar} className="w-full rounded-xl bg-purple-600 p-3 font-bold">Publicar</button>
       {msg && <p className="text-sm text-amber-300">{msg}</p>}
     </div>
   );
@@ -291,10 +256,6 @@ function Conta({ onPolitica }: { onPolitica: () => void }) {
   if (!utilizador) {
     return (
       <div className="space-y-4">
-        <div className="rounded-3xl bg-gradient-to-br from-purple-700 to-purple-950 p-6">
-          <h2 className="text-2xl font-black">Entra na tua conta</h2>
-          <p className="mt-2 text-sm text-purple-100/80">Cria o teu perfil de artista, segue talentos e acompanha os teus números.</p>
-        </div>
         <div className="space-y-3 rounded-2xl border border-white/10 bg-[#120b1d] p-4">
           <div className="flex gap-2">
             <button onClick={() => setModo("entrar")} className={`flex-1 rounded-xl p-3 font-bold ${modo === "entrar" ? "bg-purple-600" : "bg-white/10"}`}>Entrar</button>
@@ -305,7 +266,7 @@ function Conta({ onPolitica }: { onPolitica: () => void }) {
           )}
           <input className="w-full rounded-xl bg-white/10 p-3" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
           <input className="w-full rounded-xl bg-white/10 p-3" type="password" placeholder="Senha (mínimo 6 caracteres)" value={senha} onChange={(e) => setSenha(e.target.value)} />
-          <button onClick={modo === "entrar" ? onEntrar : onCriar} className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 p-3 font-bold">
+          <button onClick={modo === "entrar" ? onEntrar : onCriar} className="w-full rounded-xl bg-purple-600 p-3 font-bold">
             {modo === "entrar" ? "Entrar" : "Criar conta"}
           </button>
           {msg && <p className="text-sm text-amber-300">{msg}</p>}
@@ -328,7 +289,6 @@ function Conta({ onPolitica }: { onPolitica: () => void }) {
       <button onClick={onPolitica} className="w-full rounded-xl border border-white/10 p-3 text-sm text-purple-200/80">
         Ler a política para artistas
       </button>
-      {msg && <p className="text-sm text-amber-300">{msg}</p>}
     </div>
   );
 }
@@ -393,12 +353,11 @@ export default function App() {
 
   const audios = tracks.filter((t) => t.kind === "audio");
   const videos = tracks.filter((t) => t.kind === "video");
-  const destaque = tracks[0];
 
   return (
     <div className="min-h-screen bg-[#07050c] pb-24 text-white">
-      <header className="sticky top-0 z-10 border-b border-white/10 bg-[#07050c]/95 px-5 py-4 backdrop-blur">
-        <h1 className="text-2xl font-black tracking-tight">
+      <header className="sticky top-0 z-10 border-b border-white/10 bg-[#07050c]/95 px-5 py-4">
+        <h1 className="text-2xl font-black">
           Gara<span className="text-amber-300">Vibes</span>
         </h1>
       </header>
@@ -408,16 +367,9 @@ export default function App() {
 
         {page === "inicio" && (
           <>
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-700 via-purple-900 to-[#07050c] p-6">
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-300">De Angola para África e para o mundo</p>
+            <section className="rounded-3xl bg-gradient-to-br from-purple-700 via-purple-900 to-[#07050c] p-6">
+              <p className="text-xs font-bold uppercase tracking-widest text-amber-300">De Angola para o mundo</p>
               <h2 className="mt-3 text-3xl font-black leading-tight">Descobre novos talentos</h2>
-              {destaque ? (
-                <p className="mt-3 text-sm text-purple-100/80">
-                  Em destaque: <span className="font-bold text-white">{destaque.title}</span> · {destaque.artists?.name ?? "Artista"}
-                </p>
-              ) : (
-                <p className="mt-3 text-sm text-purple-100/80">Os primeiros artistas começam a aparecer aqui em breve.</p>
-              )}
               <button onClick={() => setPage("shorts")} className="mt-5 rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-black">
                 Ver vídeos curtos
               </button>
@@ -429,7 +381,7 @@ export default function App() {
                 <button onClick={() => setPage("musica")} className="text-sm text-amber-300">Ver todas</button>
               </div>
               {tracks.length === 0 && <Vazio texto="Ainda não há publicações." />}
-              {tracks.slice(0, 3).map((t) => <CartaoFaixa key={t.id} track={t} />)}
+              {tracks.slice(0, 3).map((t) => <Faixa key={t.id} track={t} />)}
             </section>
 
             <section className="space-y-3">
@@ -477,7 +429,7 @@ export default function App() {
           <section className="space-y-3">
             <h2 className="text-xl font-black">Música</h2>
             {audios.length === 0 && <Vazio texto="Sem músicas ainda." />}
-            {audios.map((t) => <CartaoFaixa key={t.id} track={t} />)}
+            {audios.map((t) => <Faixa key={t.id} track={t} />)}
           </section>
         )}
 
@@ -485,11 +437,52 @@ export default function App() {
           <section className="space-y-3">
             <h2 className="text-xl font-black">Vídeos</h2>
             {videos.length === 0 && <Vazio texto="Sem vídeos ainda." />}
-            {videos.map((t) => <CartaoFaixa key={t.id} track={t} />)}
+            {videos.map((t) => <Faixa key={t.id} track={t} />)}
           </section>
         )}
 
         {page === "shorts" && (
           <div className="-mx-5 h-[calc(100dvh-170px)] snap-y snap-mandatory overflow-y-scroll bg-black">
             {videos.length === 0 && (
-              <div className="flex h-full ite
+              <div className="flex h-full items-center justify-center text-sm text-purple-200/60">Ainda não há vídeos curtos.</div>
+            )}
+            {videos.map((v) => (
+              <div key={v.id} className="relative h-full snap-start">
+                <video className="h-full w-full object-cover" src={v.media_url} controls playsInline loop preload="metadata" onPlay={() => countPlay(v.id)} />
+                <div className="pointer-events-none absolute bottom-6 left-5 right-5">
+                  <p className="text-lg font-black">{v.title}</p>
+                  <p className="text-sm text-white/80">{v.artists?.name ?? "Artista"}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {page === "artistas" && (
+          <section className="space-y-3">
+            <h2 className="text-xl font-black">Artistas</h2>
+            {artistas.length === 0 && <Vazio texto="Artistas em breve." />}
+            {artistas.map((a) => (
+              <div key={a.id} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#120b1d] p-4">
+                {a.photo_url ? (
+                  <img src={a.photo_url} alt="" className="h-14 w-14 flex-none rounded-2xl object-cover" />
+                ) : (
+                  <Capa texto={a.name} />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold">{a.name}</p>
+                  <p className="text-xs text-purple-200/70">{a.followers} seguidores · {a.plays} plays</p>
+                  {a.bio && <p className="mt-1 text-sm text-purple-100/80">{a.bio}</p>}
+                </div>
+                <button onClick={() => seguir(a.id)} className={`rounded-xl px-4 py-2 text-sm font-bold ${seguidos.has(a.id) ? "bg-white/10" : "bg-purple-600"}`}>
+                  {seguidos.has(a.id) ? "Seguindo" : "Seguir"}
+                </button>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {page === "servicos" && (
+          <section className="space-y-3">
+            <h2 className="text-xl font-black">Serviços</h2>
+         
