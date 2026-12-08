@@ -64,6 +64,31 @@ function TrackCard({ track }: { track: Track }) {
   );
 }
 
+function Shorts({ videos }: { videos: Track[] }) {
+  if (videos.length === 0) return <EmBreve titulo="Ainda não há vídeos curtos" />;
+  return (
+    <div className="-mx-4 h-[calc(100vh-130px)] snap-y snap-mandatory overflow-y-scroll bg-black">
+      {videos.map((v) => (
+        <div key={v.id} className="flex h-full snap-start items-center justify-center">
+          <video
+            className="h-full w-full object-contain"
+            src={v.media_url}
+            controls
+            playsInline
+            loop
+            preload="metadata"
+            onPlay={() => countPlay(v.id)}
+          />
+          <div className="pointer-events-none absolute bottom-24 left-4 right-4 text-white drop-shadow">
+            <p className="font-semibold">{v.title}</p>
+            <p className="text-sm text-white/80">{v.artists?.name ?? "Artista"}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function PainelPerfil() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -259,7 +284,7 @@ export default function App() {
           </>
         )}
 
-        {page === "shorts" && <EmBreve titulo="Shorts" />}
+        {page === "shorts" && <Shorts videos={videos} />}
         {page === "artistas" && <EmBreve titulo="Artistas" />}
         {page === "servicos" && <EmBreve titulo="Serviços" />}
         {page === "perfil" && <PainelPerfil />}
