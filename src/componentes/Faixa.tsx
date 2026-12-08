@@ -3,6 +3,7 @@ import { supabase } from "../supabase";
 import { utilizadorAtual } from "../publicar";
 import Partilhar from "./Partilhar";
 import Gostei from "./Gostei";
+import Denunciar from "./Denunciar";
 
 type Track = {
   id: string;
@@ -89,6 +90,7 @@ export default function Faixa({ track }: { track: Track }) {
         <Gostei trackId={track.id} />
         <Partilhar titulo={track.title} artista={artista} />
       </div>
+      <Denunciar trackId={track.id} />
     </div>
   );
-    }
+  }
