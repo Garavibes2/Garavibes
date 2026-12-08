@@ -30,6 +30,12 @@ type Artista = {
   bio: string | null;
 };
 
+type Servico = {
+  nome: string;
+  descricao: string;
+  preco: string;
+};
+
 const pages = ["inicio", "musica", "videos", "shorts", "artistas", "servicos", "perfil"] as const;
 type Page = (typeof pages)[number];
 
@@ -42,6 +48,13 @@ const nomes: Record<Page, string> = {
   servicos: "Serviços",
   perfil: "Perfil",
 };
+
+const servicos: Servico[] = [
+  { nome: "Divulgação de música", descricao: "Publicação e promoção da tua música na plataforma.", preco: "A partir de 3.000,00 Kz" },
+  { nome: "Videoclipe e reel", descricao: "Divulgação de vídeos curtos e videoclipes.", preco: "A partir de 3.000,00 Kz" },
+  { nome: "Destaque de novo talento", descricao: "Apresentação do artista na página inicial, por tempo limitado.", preco: "Consultar valor" },
+  { nome: "Campanha promocional", descricao: "Pacote personalizado para lançamentos e eventos.", preco: "Consultar valor" },
+];
 
 const WHATSAPP = "https://wa.me/244945933102";
 
@@ -370,11 +383,21 @@ export default function App() {
         {page === "servicos" && (
           <>
             <p className="text-sm text-purple-200/70">Os valores podem mudar. Confirma sempre no WhatsApp.</p>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="font-semibold">Divulgação de música</p>
-              <p className="mt-1 font-semibold text-amber-300">A partir de 3.000,00 Kz</p>
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white">Falar no WhatsApp</a>
-            </div>
+            {servicos.map((s) => (
+              <div key={s.nome} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <p className="font-semibold">{s.nome}</p>
+                <p className="mt-1 text-sm text-purple-100/80">{s.descricao}</p>
+                <p className="mt-2 font-semibold text-amber-300">{s.preco}</p>
+                <a
+                  href={`${WHATSAPP}?text=${encodeURIComponent("Olá, quero saber mais sobre: " + s.nome)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white"
+                >
+                  Falar no WhatsApp
+                </a>
+              </div>
+            ))}
           </>
         )}
 
@@ -390,4 +413,4 @@ export default function App() {
       </nav>
     </div>
   );
-  }
+    }
