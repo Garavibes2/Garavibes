@@ -9,6 +9,7 @@ import Definicoes from "./componentes/Definicoes";
 import Perfil from "./componentes/Perfil";
 import Destaques from "./componentes/Destaques";
 import Pesquisa from "./componentes/Pesquisa";
+import Favoritas from "./componentes/Favoritas";
 
 type Track = {
   id: string;
@@ -265,6 +266,7 @@ export default function App() {
                 )}
               </>
             )}
+            {euPerfil && <Favoritas />}
             <Conta onPolitica={() => setPage("politica")} />
             <button onClick={() => setPage("config")} className="w-full rounded-xl border border-white/10 p-3 text-sm font-bold">
               Definições
@@ -290,4 +292,4 @@ export default function App() {
       </nav>
     </div>
   );
-}
+          }
