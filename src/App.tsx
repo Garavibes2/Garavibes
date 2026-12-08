@@ -8,6 +8,7 @@ import Conta from "./componentes/Conta";
 import Definicoes from "./componentes/Definicoes";
 import Perfil from "./componentes/Perfil";
 import Destaques from "./componentes/Destaques";
+import Pesquisa from "./componentes/Pesquisa";
 
 type Track = {
   id: string;
@@ -154,6 +155,8 @@ export default function App() {
 
         {page === "inicio" && (
           <>
+            <Pesquisa tracks={tracks} artistas={artistas} />
+
             <section className="rounded-3xl bg-gradient-to-br from-purple-700 via-purple-900 to-[#07050c] p-6">
               <p className="text-xs font-bold uppercase tracking-widest text-amber-300">De Angola para o mundo</p>
               <h2 className="mt-3 text-3xl font-black leading-tight">Descobre novos talentos</h2>
@@ -287,4 +290,4 @@ export default function App() {
       </nav>
     </div>
   );
-  }
+}
