@@ -485,4 +485,42 @@ export default function App() {
         {page === "servicos" && (
           <section className="space-y-3">
             <h2 className="text-xl font-black">Serviços</h2>
-         
+          <p className="text-sm text-purple-200/70">Os valores podem mudar. Confirma sempre no WhatsApp.</p>
+            {servicos.map((s) => (
+              <div key={s.nome} className="rounded-2xl border border-white/10 bg-[#120b1d] p-4">
+                <p className="font-bold">{s.nome}</p>
+                <p className="mt-2 font-bold text-amber-300">{s.preco}</p>
+                <a
+                  href={`${WHATSAPP}?text=${encodeURIComponent("Olá, quero saber mais sobre: " + s.nome)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block rounded-xl bg-green-700 px-4 py-2 text-sm font-bold"
+                >
+                  Falar no WhatsApp
+                </a>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {page === "perfil" && <Conta onPolitica={() => setPage("politica")} />}
+
+        {page === "politica" && <PoliticaCompleta onVoltar={() => setPage("inicio")} />}
+      </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-white/10 bg-[#0b0712]/95">
+        {(["inicio", "musica", "videos", "shorts", "perfil"] as Page[]).map((p) => (
+          <button
+            key={p}
+            onClick={() => setPage(p)}
+            className={`flex-1 py-3 text-[11px] ${page === p ? "font-bold text-amber-300" : "text-purple-200/60"}`}
+          >
+            {p === "inicio" ? "Início" : p === "musica" ? "Música" : p === "videos" ? "Vídeos" : p === "shorts" ? "Shorts" : "Conta"}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+Como
