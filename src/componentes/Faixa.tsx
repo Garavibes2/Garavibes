@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../supabase";
 import Partilhar from "./Partilhar";
+import Gostei from "./Gostei";
 
 type Track = {
   id: string;
@@ -76,7 +77,10 @@ export default function Faixa({ track }: { track: Track }) {
           onEnded={() => setATocar(false)}
         />
       )}
-      <Partilhar titulo={track.title} artista={artista} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Gostei trackId={track.id} />
+        <Partilhar titulo={track.title} artista={artista} />
+      </div>
     </div>
   );
-        }
+}
