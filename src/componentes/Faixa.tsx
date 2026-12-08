@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../supabase";
+import { utilizadorAtual } from "../publicar";
 import Partilhar from "./Partilhar";
 import Gostei from "./Gostei";
 
@@ -36,6 +37,12 @@ export function countPlay(id: string) {
   supabase.rpc("increment_plays", { track_id: id });
 }
 
+async function registarHistorico(trackId: string) {
+  const u = await utilizadorAtual();
+  if (!u) return;
+  await supabase.from("play_history").insert({ user_id: u.id, track_id: trackId });
+}
+
 export default function Faixa({ track }: { track: Track }) {
   const [a_tocar, setATocar] = useState(false);
   const artista = track.artists?.name ?? "Artista";
@@ -43,6 +50,7 @@ export default function Faixa({ track }: { track: Track }) {
   function ao_tocar() {
     setATocar(true);
     countPlay(track.id);
+    registarHistorico(track.id);
   }
 
   return (
@@ -83,4 +91,4 @@ export default function Faixa({ track }: { track: Track }) {
       </div>
     </div>
   );
-}
+    }
