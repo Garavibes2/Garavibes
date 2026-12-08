@@ -1,4 +1,5 @@
-import { supabase } from "../supabase";
+ import { supabase } from "../supabase";
+import Partilhar from "./Partilhar";
 
 type Track = {
   id: string;
@@ -34,14 +35,15 @@ export function countPlay(id: string) {
 }
 
 export default function Faixa({ track }: { track: Track }) {
+  const artista = track.artists?.name ?? "Artista";
   return (
     <div className="space-y-3 rounded-2xl border border-white/10 bg-[#120b1d] p-4">
       <div className="flex items-center gap-3">
         <Capa texto={track.title} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{track.title}</p>
           <p className="text-sm text-purple-200/70">
-            {track.artists?.name ?? "Artista"} · {track.plays} plays
+            {artista} · {track.plays} plays
           </p>
         </div>
       </div>
@@ -50,6 +52,7 @@ export default function Faixa({ track }: { track: Track }) {
       ) : (
         <audio className="w-full" src={track.media_url} controls preload="none" onPlay={() => countPlay(track.id)} />
       )}
+      <Partilhar titulo={track.title} artista={artista} />
     </div>
   );
-                 }
+}
