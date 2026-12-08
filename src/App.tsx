@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { entrar, sair, utilizadorAtual, ehAdmin, publicar } from "./publicar";
+import {
+  entrar,
+  sair,
+  utilizadorAtual,
+  ehAdmin,
+  publicar,
+  criarConta,
+  meuPerfil,
+  guardarPerfil,
+} from "./publicar";
 
 type Page = "inicio" | "musica" | "videos" | "shorts" | "artistas" | "servicos" | "perfil";
 
@@ -176,7 +185,65 @@ function Servicos() {
   );
 }
 
+function PerfilArtista() {
+  const [nome, setNome] = useState("");
+  const [bio, setBio] = useState("");
+  const [foto, setFoto] = useState("");
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    meuPerfil().then((p) => {
+      if (p) {
+        setNome(p.name ?? "");
+        setBio(p.bio ?? "");
+        setFoto(p.photo_url ?? "");
+      }
+    });
+  }, []);
+
+  async function onGuardar() {
+    setMsg("");
+    try {
+      await guardarPerfil({ nome, bio, foto });
+      setMsg("Perfil guardado!");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Erro ao guardar.");
+    }
+  }
+
+  return (
+    <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p className="font-semibold">O meu perfil de artista</p>
+      <input
+        className="w-full rounded-lg bg-white/10 p-3"
+        placeholder="Nome artístico"
+        value={nome}
+        onChange={(e) => setNome(e.target.value)}
+      />
+      <textarea
+        className="w-full rounded-lg bg-white/10 p-3"
+        placeholder="Bio (até 500 letras)"
+        rows={4}
+        value={bio}
+        onChange={(e) => setBio(e.target.value)}
+      />
+      <input
+        className="w-full rounded-lg bg-white/10 p-3"
+        placeholder="Link da foto (opcional)"
+        value={foto}
+        onChange={(e) => setFoto(e.target.value)}
+      />
+      <button onClick={onGuardar} className="w-full rounded-lg bg-purple-600 p-3 font-semibold">
+        Guardar perfil
+      </button>
+      {msg && <p className="text-sm text-amber-300">{msg}</p>}
+    </div>
+  );
+}
+
 function PainelPerfil() {
+  const [modo, setModo] = useState<"entrar" | "criar">("entrar");
+  const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [utilizador, setUtilizador] = useState<string | null>(null);
@@ -207,6 +274,23 @@ function PainelPerfil() {
     }
   }
 
+  async function onCriar() {
+    setMsg("");
+    try {
+      const comSessao = await criarConta(nome.trim(), email.trim(), senha);
+      if (comSessao) {
+        const u = await utilizadorAtual();
+        setUtilizador(u?.email ?? null);
+        setMsg("Conta criada!");
+      } else {
+        setMsg("Conta criada! Confirma o e-mail e depois entra.");
+        setModo("entrar");
+      }
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Erro ao criar conta.");
+    }
+  }
+
   async function onSair() {
     await sair();
     setUtilizador(null);
@@ -233,7 +317,29 @@ function PainelPerfil() {
   if (!utilizador) {
     return (
       <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-        <p className="font-semibold">Entrar</p>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setModo("entrar")}
+            className={`flex-1 rounded-lg p-2 font-semibold ${modo === "entrar" ? "bg-purple-600" : "bg-white/10"}`}
+          >
+            Entrar
+          </button>
+          <button
+            onClick={() => setModo("criar")}
+            className={`flex-1 rounded-lg p-2 font-semibold ${modo === "criar" ? "bg-purple-600" : "bg-white/10"}`}
+          >
+            Criar conta de artista
+          </button>
+        </div>
+
+        {modo === "criar" && (
+          <input
+            className="w-full rounded-lg bg-white/10 p-3"
+            placeholder="Nome artístico"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+          />
+        )}
         <input
           className="w-full rounded-lg bg-white/10 p-3"
           placeholder="E-mail"
@@ -243,12 +349,15 @@ function PainelPerfil() {
         <input
           className="w-full rounded-lg bg-white/10 p-3"
           type="password"
-          placeholder="Senha"
+          placeholder="Senha (mínimo 6 caracteres)"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
         />
-        <button onClick={onEntrar} className="w-full rounded-lg bg-purple-600 p-3 font-semibold">
-          Entrar
+        <button
+          onClick={modo === "entrar" ? onEntrar : onCriar}
+          className="w-full rounded-lg bg-purple-600 p-3 font-semibold"
+        >
+          {modo === "entrar" ? "Entrar" : "Criar conta"}
         </button>
         {msg && <p className="text-sm text-amber-300">{msg}</p>}
       </div>
@@ -263,6 +372,8 @@ function PainelPerfil() {
           Sair
         </button>
       </div>
+
+      <PerfilArtista />
 
       {admin ? (
         <div className="space-y-3 rounded-2xl border border-amber-300/30 bg-white/5 p-4">
@@ -294,9 +405,7 @@ function PainelPerfil() {
             Publicar
           </button>
         </div>
-      ) : (
-        <p className="text-sm text-purple-200/70">Esta conta não é administradora.</p>
-      )}
+      ) : null}
 
       {msg && <p className="text-sm text-amber-300">{msg}</p>}
     </div>
@@ -445,4 +554,4 @@ export default function App() {
       </nav>
     </div>
   );
-            }
+        }
