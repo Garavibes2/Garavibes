@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+ import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import {
   entrar,
@@ -104,12 +104,21 @@ function Politica() {
 
       <p className="font-semibold">4. Seguidores e contagens</p>
       <p className="text-purple-100/80">
-        Os seguidores e as reproduções são contados pela plataforma. Contas falsas ou manipulação podem ser removidas, e a contagem ajustada.
+        Os seguidores e as visualizações são contados pela plataforma. Contas falsas ou manipulação podem ser removidas, e a contagem ajustada.
       </p>
 
-      <p className="font-semibold">5. Recebimento por Express ou IBAN</p>
+      <p className="font-semibold">5. Quando há pagamento</p>
       <p className="text-purple-100/80">
-        O campo de recebimento por Express ou IBAN só aparece quando o teu perfil chegar a <strong>5000 seguidores</strong>. Os valores e as condições de pagamento serão publicados antes de qualquer pagamento. A plataforma não garante rendimentos.
+        Só recebe quem chegar a <strong>5000 seguidores</strong>. Antes disso, o campo de recebimento por Express ou IBAN não aparece.
+      </p>
+      <p className="text-purple-100/80">
+        A regra incide apenas sobre as <strong>visualizações</strong> que geram receita. Da receita dessas visualizações, a plataforma fica com <strong>30%</strong> e o artista recebe <strong>70%</strong>.
+      </p>
+      <p className="text-purple-100/80">
+        Os pagamentos só acontecem quando o valor acumulado chegar ao <strong>mínimo de 15.000 Kz</strong>. Valor provisório, sujeito a revisão.
+      </p>
+      <p className="text-purple-100/80">
+        A plataforma não garante rendimentos. Os valores e as condições serão publicados antes de qualquer pagamento.
       </p>
 
       <p className="font-semibold">6. Conteúdo</p>
@@ -118,7 +127,7 @@ function Politica() {
       </p>
 
       <p className="text-xs text-purple-200/60">
-        Rascunho: estes termos serão revistos por um advogado em Angola antes de entrarem em vigor.
+        Rascunho: estes termos serão revistos por um advogado e um contabilista em Angola antes de entrarem em vigor.
       </p>
     </div>
   );
@@ -455,4 +464,4 @@ export default function App() {
       </nav>
     </div>
   );
-         }
+      }
